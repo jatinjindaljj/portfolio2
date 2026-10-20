@@ -1,0 +1,41 @@
+.footer {
+  background: var(--color-text);
+  padding: 2rem;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.copy {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: rgba(250, 248, 245, 0.5);
+  margin: 0;
+}
+
+.backTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(250, 248, 245, 0.5);
+  transition: color var(--transition), gap var(--transition);
+}
+
+.backTop:hover {
+  color: var(--color-accent);
+  gap: 0.6rem;
+}
+
+@media (max-width: 480px) {
+  .container { flex-direction: column; text-align: center; }
+}

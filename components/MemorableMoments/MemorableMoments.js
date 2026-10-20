@@ -1,76 +1,38 @@
-// ─── Edit your moments here ───────────────────────────────────────────────────
-const MOMENTS_DATA = [
-  {
-    id: 1,
-    title: "Doing User Testing",
-    subtitle: "The most Important & Fun part of my JOB",
-    description:
-      "Interacting with users to better understand the pain points and improve the overall experience of the software.",
-    image: "https://picsum.photos/seed/moment1/600/420",
-    tag: "User Research",
-  },
-  {
-    id: 2,
-    title: "Customer Interaction",
-    subtitle: "Understanding real-world pain points",
-    description:
-      "Engaging directly with customers to uncover hidden friction and co-design better solutions.",
-    image: "https://picsum.photos/seed/moment2/600/420",
-    tag: "Discovery",
-  },
-  {
-    id: 3,
-    title: "Cross-team Collaboration",
-    subtitle: "Aligning product, engineering & design",
-    description:
-      "Running workshops and design sprints that bring different perspectives together to ship great products.",
-    image: "https://picsum.photos/seed/moment3/600/420",
-    tag: "Collaboration",
-  },
-  {
-    id: 4,
-    title: "Rapid Prototyping",
-    subtitle: "From idea to testable in hours",
-    description:
-      "Building clickable prototypes — and increasingly, real coded experiences — to validate ideas fast.",
-    image: "https://picsum.photos/seed/moment4/600/420",
-    tag: "Prototyping",
-  },
-];
-// ─────────────────────────────────────────────────────────────────────────────
-
 import styles from "./MemorableMoments.module.css";
 
 export default function MemorableMoments() {
   return (
-    <section id="moments" className={styles.section}>
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <span className={styles.eyebrow}>Memorable Moments</span>
-          <h2 className={styles.title}>
-            Some memorable moments<br />I want to share
-          </h2>
-        </div>
+    <section className={styles.section} aria-labelledby="moments-title">
+      <header className={styles.header}>
+        <h1 id="moments-title" className={styles.title}>Memorable Moments</h1>
+        <p className={styles.intro}>Some Memorable moments I want to share</p>
+      </header>
 
-        <div className={styles.grid}>
-          {MOMENTS_DATA.map((moment, i) => (
-            <article key={moment.id} className={styles.card} style={{ animationDelay: `${i * 0.1}s` }}>
-              <div className={styles.imageWrap}>
-                <img
-                  src={moment.image}
-                  alt={moment.title}
-                  className={styles.image}
-                  loading="lazy"
-                />
-                <span className={styles.tag}>{moment.tag}</span>
-              </div>
-              <div className={styles.body}>
-                <h3 className={styles.cardTitle}>{moment.title}</h3>
-                <p className={styles.cardSubtitle}>{moment.subtitle}</p>
-                <p className={styles.cardDesc}>{moment.description}</p>
-              </div>
-            </article>
-          ))}
+      <div className={styles.scroller}>
+        <div className={styles.cards}>
+          <article className={`${styles.card} ${styles.yellow}`}>
+            <h2 className={styles.cardTitle}>Doing User Testing(The most Important &amp; Fun part of my JOB)</h2>
+            <p className={styles.cardDescription}>
+              Interacting with our Users to better understand the Pain points to Improve the overall experience of our Software
+            </p>
+            <img
+              className={styles.testingCollage}
+              src="/moments/user-testing-collage.jpg"
+              alt="Collage of user testing sessions with people trying software and field equipment"
+            />
+          </article>
+
+          <article className={`${styles.card} ${styles.purple}`}>
+            <h2 className={styles.cardTitle}>Doing User Testing(The most Important &amp; Fun part of my JOB)</h2>
+            <p className={styles.cardDescription}>
+              Customer Interaction to better understand the Pain points and Improve the overall experience
+            </p>
+            <div className={styles.teamCollage} aria-label="Team moments outdoors and together at an event" role="img">
+              <img src="/moments/team-walk.jpg" alt="" />
+              <img src="/moments/team-gathering.jpg" alt="" />
+              <img className={styles.teamVisible} src="/moments/team-visible.jpg" alt="" />
+            </div>
+          </article>
         </div>
       </div>
     </section>
