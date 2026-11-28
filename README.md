@@ -25,7 +25,7 @@ The site is exported to `out/`. Images and videos are served from `public/`; no 
 
 1. Import `jatinjindaljj/portfolio2` from GitHub into Vercel.
 2. Select the `master` branch and leave **Root Directory** at the repository root (`.`). The repository already contains the contents of `jatin-portfolio` at its root.
-3. Use the **Next.js** framework preset. `vercel.json` sets the install command to `npm ci`, build command to `npm run build`, and output directory to `out`.
+3. Use the **Next.js** framework preset. `vercel.json` sets the install command to `npm ci` and build command to `npm run build`. Leave **Output Directory** at its framework default with **Override disabled**. Vercel handles the static export automatically; setting this field to `out` causes a missing `routes-manifest.json` error.
 4. Deploy. No environment variables are needed. Subsequent pushes to the production branch trigger deployments when the Git integration is enabled.
 
 Node.js 24 is pinned in `package.json`. Build output, dependencies, and local Vercel configuration are excluded from Git.
