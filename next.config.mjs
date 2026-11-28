@@ -4,6 +4,8 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 const nextConfig = {
   output: "export",
   images: {
+    // Static exports serve original assets without an image optimization server.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
