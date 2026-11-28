@@ -1,25 +1,37 @@
-"use client";
+import LinkArrow from "../LinkArrow";
+import arrowStyles from "../LinkArrow.module.css";
 import styles from "./Footer.module.css";
 
-export default function Footer() {
-  const handleTop = (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+// Add the real URL for each item when it is available.
+const footerItems = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/jatinjindalux/", target: "_blank" },
+  { label: "Resume", href: "https://drive.google.com/file/d/1plcx6YxNknbV9PCHgSie1Lq5LjK4cUZt/view?usp=sharing", target: "_blank" },
+  { label: "Youtube", href: "https://www.youtube.com/@jj0309", target: "_blank" },
+];
 
+export default function Footer() {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.container}>
-        <p className={styles.copy}>
-          © {new Date().getFullYear()} Jatin Jindal. All rights reserved.
-        </p>
-        <a href="#hero" id="back-to-top-btn" className={styles.backTop} onClick={handleTop} aria-label="Back to top">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M18 15l-6-6-6 6" />
-          </svg>
-          Back to top
-        </a>
-      </div>
+    <footer id="contact" className={styles.footer} data-scroll-stop>
+      <header>
+        <h2 className={styles.title}>Let’s Connect</h2>
+      </header>
+      <nav className={styles.links} aria-label="Footer">
+        {footerItems.map(({ label, href, target }) => {
+          const Item = href ? "a" : "span";
+          return (
+            <Item
+              className={arrowStyles.link}
+              href={href || undefined}
+              target={target}
+              rel={target === "_blank" ? "noopener noreferrer" : undefined}
+              key={label}
+            >
+              {label}
+                <LinkArrow />
+            </Item>
+          );
+        })}
+      </nav>
     </footer>
   );
 }

@@ -1,0 +1,238 @@
+.section {
+  --project-section-gutter: clamp(24px, 3.2vw, 48px);
+  padding: 8px 0 30px var(--project-section-gutter);
+  background: #fdfbf0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.title {
+  margin: 0 16px 26px 0;
+  font-size: clamp(54px, 7vw, 112px);
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.list {
+  display: grid;
+  gap: 32px;
+}
+
+.project {
+  --project-card-radius: 20px;
+  --rail-left-offset: calc(var(--project-section-gutter) + 20px);
+  --rail-start-padding: var(--project-section-gutter);
+  --project-image-max-width: 60vw;
+  --project-image-max-height: calc(60vw * var(--cover-height-factor));
+  min-width: 0;
+  padding: 20px 0 20px 20px;
+  overflow: visible;
+  border-radius: var(--project-card-radius);
+  background: transparent;
+}
+
+.projectTitle {
+  margin: 14px 12px 24px -20px;
+  font-size: clamp(29px, 4.2vw, 62px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+  width: calc(100% + var(--rail-left-offset));
+  margin-left: calc(-1 * var(--rail-left-offset));
+  padding-left: var(--rail-start-padding);
+  padding-bottom: 20px;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--rail-start-padding);
+  cursor: grab;
+}
+
+.strip.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip > * {
+  scroll-snap-align: start;
+}
+
+.strip::after {
+  content: "";
+  flex: 0 0 clamp(16px, 3.2vw, 40px);
+}
+
+.strip > :first-child {
+  flex: 0 0 60vw;
+  min-width: 0;
+}
+
+.mediaFrame {
+  position: relative;
+  flex: 0 0 60vw;
+  aspect-ratio: 1.88;
+  overflow: hidden;
+  border-radius: var(--project-card-radius);
+  background: #07131b;
+  box-shadow: 0 8px 18px rgba(20, 24, 28, .12), 0 2px 5px rgba(20, 24, 28, .06);
+}
+
+.mediaFrame img,
+.mediaFrame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageFrame {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: min(var(--project-image-max-width), calc(var(--project-image-max-height) * var(--image-ratio)));
+  height: auto;
+  aspect-ratio: var(--image-ratio);
+}
+
+.imageFrame img {
+  object-fit: contain;
+}
+
+.infoPanel {
+  flex: 0 0 25vw;
+  min-width: 0;
+  padding: 12px 12px;
+  border-radius: var(--project-card-radius);
+  color: #fff;
+  font-style: italic;
+}
+
+.blue {
+  background: #073977;
+}
+
+.green {
+  background: #1e4833;
+}
+
+.maroon {
+  background: #3d0104;
+}
+
+.twsProject {
+  --tws-cover-width: 60vw;
+  --tws-card-top: clamp(18px, 3.65vw, 64px);
+  --tws-card-bottom: clamp(30px, 6.1vw, 100px);
+  --tws-card-height: calc(var(--tws-cover-width) * var(--cover-height-factor) - var(--tws-card-top) - var(--tws-card-bottom));
+}
+
+.twsProject .infoPanel,
+.twsProject .imageFrame {
+  margin-top: var(--tws-card-top);
+  margin-bottom: var(--tws-card-bottom);
+}
+
+.twsProject .imageFrame {
+  align-self: stretch;
+  aspect-ratio: auto;
+  width: min(var(--project-image-max-width), calc(var(--tws-card-height) * var(--image-ratio)));
+}
+
+.twsProject .strip {
+  padding-bottom: clamp(14px, 3.5vw, 90px);
+}
+
+.infoPanel h4 {
+  margin: 0 0 18px;
+  font-size: clamp(16px, 1.8vw, 26px);
+  line-height: 1.2;
+}
+
+.panelItem {
+  max-width: 100%;
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, .75);
+  font-size: clamp(13px, 1.42vw, 21px);
+  line-height: 1.1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .section {
+    padding-top: 20px;
+    padding-bottom: 30px;
+  }
+
+  .title {
+    margin: 0 4px 22px 0;
+    font-size: clamp(56px, 14vw, 82px);
+  }
+
+  .list {
+    gap: 24px;
+  }
+
+  .project {
+    --rail-left-offset: var(--project-section-gutter);
+    --project-image-max-width: calc((100vw - var(--project-section-gutter)) * .88);
+    --project-image-max-height: calc(var(--project-image-max-width) * var(--cover-height-factor));
+    padding: 8px 0;
+  }
+
+  .projectTitle {
+    margin: 10px 4px 20px 0;
+    font-size: clamp(27px, 7vw, 38px);
+  }
+
+  .strip {
+    align-items: stretch;
+  }
+
+  .strip > :first-child,
+  .mediaFrame,
+  .infoPanel {
+    flex-basis: 88%;
+  }
+
+  .imageFrame {
+    flex: 0 0 auto;
+  }
+
+  .infoPanel {
+    padding: 12px;
+  }
+
+  .twsProject {
+    --tws-cover-width: var(--project-image-max-width);
+    --tws-card-top: calc((100vw - var(--project-section-gutter)) * .0536);
+    --tws-card-bottom: calc((100vw - var(--project-section-gutter)) * .0893);
+  }
+
+  .twsProject .strip {
+    padding-bottom: clamp(22px, 5vw, 50px);
+  }
+
+  .infoPanel h4 {
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .panelItem {
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "tws",
+  "title": "TWS",
+  "cover": "/portfolio-projects/tws/1.png",
+  "media": [
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/1.png",
+      "alt": "TWS electronic device status interface",
+      "heading": "Device status",
+      "text": "An electronic device status experience that makes live readings easier to scan and critical decisions faster."
+    },
+    { "type": "image", "src": "/portfolio-projects/tws/2.png", "alt": "TWS device interface detail" },
+    { "type": "image", "src": "/portfolio-projects/tws/3.png", "alt": "TWS device interface overview" },
+    { "type": "image", "src": "/portfolio-projects/tws/4.png", "alt": "TWS device interface detail" }
+  ]
+}

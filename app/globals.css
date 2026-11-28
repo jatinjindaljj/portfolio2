@@ -1,4 +1,42 @@
+@font-face {
+  font-family: "Portfolio Geist";
+  src: url("./fonts/GeistVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html {
+  scrollbar-width: none;
+  background: #fdfbf0;
+}
+html::-webkit-scrollbar { display: none; }
 body { background: #fdfbf0; }
 img { display: block; max-width: 100%; }
+
+[data-scroll-reveal] {
+  transition: opacity 450ms ease, transform 600ms cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-scroll-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-scroll-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+main > section:is(#why-me, #case-studies, #writings, #gallery) {
+  margin-top: 25vh;
+}

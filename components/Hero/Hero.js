@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import styles from "./Hero.module.css";
 
 export default function Hero() {
-  const words = ["love,", "remember", "and", "get", "Excited", "about"];
+  const words = ["love,", "remember,", "and", "get", "excited", "about"];
   const headingRef = useRef(null);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function Hero() {
         <p className={styles.intro}>My name is</p>
         <h1 className={styles.name}>Jatin Jindal</h1>
         <p className={styles.tagline}>
-          I love to build things that people will{" "}
+          &amp; I build things that people{" "}
           <span ref={headingRef} className={styles.highlights}>
             {words.map((w, i) => (
               <span key={i} className={styles.word}>

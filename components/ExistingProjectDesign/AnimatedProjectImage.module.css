@@ -1,0 +1,25 @@
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.88;
+  object-fit: cover;
+  border-radius: var(--project-card-radius, 20px);
+  box-shadow: 0 8px 18px rgba(20, 24, 28, .12), 0 2px 5px rgba(20, 24, 28, .06);
+  opacity: 0;
+  transform: translateY(20px) scale(.98);
+  transition: opacity 600ms ease, transform 850ms cubic-bezier(.2, .75, .2, 1);
+}
+
+.entered {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .entered {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

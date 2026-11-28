@@ -1,0 +1,111 @@
+{
+  "id": "fleetrf-gcs",
+  "title": "FLEETRF GCS",
+  "cover": "/portfolio-projects/fleetrf-gcs/cover.jpg",
+  "media": [
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/1.png",
+      "alt": "FleetRF drone status cards showing default, expanded, armed, and rapid-descent states",
+      "heading": "Designing the mission card",
+      "text": "The drone mission card gives operators an immediate, reliable view of each drone’s status—helping them spot safety risks quickly and review detailed telemetry only when it matters.",
+      "designPrinciples": [
+        {
+          "title": "Make armed status unmistakable.",
+          "text": "A drone on the ground with its propellers spinning is dangerous, but the blades can become difficult to see from around 20 metres away. The interface should clearly show whether the drone is armed, even when visual cues are unreliable."
+        },
+        {
+          "title": "Bring attention to rapid descents.",
+          "text": "A fast descent can increase the risk of a crash and may require the operator to respond quickly. Make descent speed easy to notice so users know when to pay closer attention."
+        },
+        {
+          "title": "Keep signal details available without adding clutter.",
+          "text": "Signal strength is especially important during long-range flights, but less critical nearby. Displaying every signal metric all the time would make each card taller and reduce how many drones users can see at once. A chevron expands the card on demand, keeping the default view compact while making detailed signal parameters easy to access."
+        }
+      ],
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/1.mp4",
+      "designPrinciplesHeading": "Design goals"
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/2.png",
+      "alt": "FleetRF quick-action toolbar matched to the selected drone’s purple map marker",
+      "heading": "Quick action tool bar",
+      "designGoal": "The quick-action toolbar lets operators issue essential commands—Arm, Return to Launch (RTL), Hold, and Land—quickly and confidently.",
+      "designPrinciples": [
+        {
+          "title": "Make actions clear and easy to use.",
+          "text": "Support both touch and mouse input. On touch, enlarge the selected icon and reveal its label when the symbol may be unclear, helping operators understand the command before acting."
+        },
+        {
+          "title": "Add a pause before high-impact commands.",
+          "text": "Accidental RTL or Land commands can create serious risk. A circular progress indicator adds a brief confirmation window before the command is sent."
+        },
+        {
+          "title": "Make the target drone unmistakable.",
+          "text": "When operators manage multiple drones, it should be easy to see which aircraft a command applies to. Match the toolbar’s background color to the drone’s color to reinforce that association and reduce the chance of acting on the wrong aircraft."
+        }
+      ],
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/2.mp4"
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/3.png",
+      "alt": "FleetRF swarm creation interface with drone selection, leader controls, formation choices, and swarm colors",
+      "heading": "Swarm creation component",
+      "designGoal": "The swarm creation component gives operators a clear, guided way to configure a drone swarm—choosing which drones participate, assigning a leader, defining the formation, and setting each drone’s color.",
+      "designPrinciples": [
+        {
+          "title": "Build the swarm.",
+          "text": "Let operators select the drones they want to include."
+        },
+        {
+          "title": "Establish clear leadership.",
+          "text": "Allow one selected drone to be designated as the swarm leader."
+        },
+        {
+          "title": "Define how the swarm moves.",
+          "text": "Make it easy to choose the swarm’s formation."
+        },
+        {
+          "title": "Make swarm easy to distinguish.",
+          "text": "Let operators assign a color to the swarm."
+        }
+      ],
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/3.mp4",
+      "designGoalHeading": "Purpose",
+      "designPrinciplesHeading": "Design goals"
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/4.png",
+      "alt": "FleetRF map with a green drone route, numbered waypoints, insertion controls, and distance labels",
+      "heading": "Path draw for mission planning",
+      "designGoal": "Make mission paths easy to plan, understand, and adjust—while keeping each drone’s route and return path clear.",
+      "designPrinciples": [
+        {
+          "title": "Show route distance at a glance.",
+          "text": "Display the total path distance and the distances between intermediate points so operators can assess the mission as they plan."
+        },
+        {
+          "title": "Make route editing intuitive.",
+          "text": "Let operators reshape a path by dragging its midpoint to create or adjust a bend."
+        },
+        {
+          "title": "Keep route creation tied to the right drone.",
+          "text": "Let operators select a drone, then draw its path, making it clear which aircraft the route belongs to."
+        },
+        {
+          "title": "Provide a dedicated return-path action.",
+          "text": "Offer a separate button to create a path back to the drone’s location. Avoid using the drone itself as the control, since clicking it could be confusing or interfere with other interactions."
+        }
+      ],
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/4.mp4"
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/5.png",
+      "alt": "FleetRF 10000 mAh battery label artwork beside photographs of the labels applied to battery packs"
+    }
+  ]
+}

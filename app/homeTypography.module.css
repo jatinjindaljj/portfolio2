@@ -1,0 +1,59 @@
+/* Homepage typography trial. Remove the page.js import and class to undo. */
+.page {
+  --type-display: clamp(3rem, 6vw, 5.5rem);
+  --type-hero: clamp(1.75rem, 4vw, 4rem);
+  --type-heading: clamp(1.5rem, 2.2vw, 2rem);
+  --type-title: clamp(1.25rem, 1.6vw, 1.5rem);
+  --type-lead: clamp(1.125rem, 1.6vw, 1.5rem);
+  --type-body: clamp(1rem, 1.15vw, 1.125rem);
+  --type-small: .875rem;
+}
+
+.page :is(:global(#moments-title), :global(#why-me-title), :global(#case-studies-title), :global(#writings-title), :global(#gallery-title)) {
+  font-size: var(--type-display);
+  line-height: 1.05;
+}
+
+.page :is(:global(#moments), :global(#why-me), :global(#case-studies), :global(#writings), :global(#gallery)) header > p {
+  font-family: "Portfolio Geist", Arial, sans-serif;
+  font-size: var(--type-lead);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.page :is(:global(#case-studies), :global(#writings), :global(#gallery)) header > p {
+  margin: 8px 0 0;
+  font-style: italic;
+}
+
+.page :global(#introduction) [data-beat] > div > :is(span:not([aria-hidden]), strong) {
+  font-size: var(--type-hero);
+  line-height: 1.35;
+}
+
+.page :global(#moments) [aria-label="Memorable moments navigation"] span {
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.page :global(#moments) article h2,
+.page :global(#case-studies) h3 {
+  font-size: var(--type-title);
+  line-height: 1.3;
+}
+
+.page :global(#why-me) h3,
+.page :global(#writings) li {
+  font-size: var(--type-title);
+  line-height: 1.3;
+}
+
+.page :global(#why-me) article p {
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+.page :global(#contact) :is(a, span) {
+  font-size: var(--type-title);
+  line-height: 1.25;
+}

@@ -1,0 +1,123 @@
+.showcase {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 887 / 600;
+  isolation: isolate;
+}
+
+.brand {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  color: #a5a4a4;
+  font-size: clamp(10px, 1.2vw, 15px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card {
+  position: absolute;
+  inset: 9% 0 15%;
+  border-radius: var(--project-card-radius, 10px);
+  background: radial-gradient(ellipse at 60% 42%, #5a1ca2 0%, #401673 48%, #1c1921 100%);
+  box-shadow: 0 8px 18px rgba(20, 24, 28, .12), 0 2px 5px rgba(20, 24, 28, .06);
+}
+
+.piece {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  will-change: transform, opacity;
+}
+
+.mainFrame {
+  z-index: 2;
+  top: 0;
+  left: 34%;
+  width: 32%;
+  opacity: 0;
+  transform: translateY(-16%) scale(.96);
+  filter: drop-shadow(12px 16px 12px rgba(11, 5, 18, .42));
+  transition: transform 900ms cubic-bezier(.16, 1, .3, 1), opacity 500ms ease;
+}
+
+.rightImage {
+  z-index: 3;
+  top: 37%;
+  right: 2%;
+  width: 28%;
+  opacity: 0;
+  transform: translateX(55%) scale(.94);
+  transition: transform 950ms cubic-bezier(.16, 1, .3, 1), opacity 500ms ease;
+  transition-delay: 220ms;
+}
+
+.floatingMenu {
+  z-index: 4;
+  top: 9%;
+  left: 55%;
+  width: 14%;
+  opacity: 0;
+  transform: translateY(-12%) scale(.7);
+  transform-origin: left top;
+  transition: transform 580ms cubic-bezier(.16, 1, .3, 1), opacity 350ms ease;
+  transition-delay: 550ms;
+}
+
+.leftTop,
+.leftBottom {
+  top: 39%;
+  left: 5%;
+  width: 27%;
+  opacity: 0;
+  transform-origin: center;
+  filter: drop-shadow(5px 8px 5px rgba(17, 5, 25, .28));
+}
+
+.leftTop { z-index: 4; }
+.leftBottom { z-index: 3; }
+
+.entered .mainFrame,
+.entered .rightImage,
+.entered .floatingMenu {
+  opacity: 1;
+  transform: none;
+}
+
+.entered .leftTop {
+  animation: dealTop 1450ms cubic-bezier(.22, 1, .36, 1) 180ms both;
+}
+
+.entered .leftBottom {
+  animation: dealBottom 1450ms cubic-bezier(.22, 1, .36, 1) 180ms both;
+}
+
+@keyframes dealTop {
+  0% { opacity: 0; transform: translate(-130%, 20%) rotate(0) scale(.9); }
+  42%, 58% { opacity: 1; transform: translate(0, 20%) rotate(0) scale(1); }
+  100% { opacity: 1; transform: translate(-3%, -25%) rotate(-5deg) scale(1); }
+}
+
+@keyframes dealBottom {
+  0% { opacity: 0; transform: translate(-130%, 20%) rotate(0) scale(.9); }
+  42%, 58% { opacity: 1; transform: translate(0, 20%) rotate(0) scale(1); }
+  100% { opacity: 1; transform: translate(4%, 55%) rotate(3deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece,
+  .entered .piece {
+    opacity: 1;
+    animation: none;
+    transition: none;
+  }
+
+  .mainFrame,
+  .rightImage,
+  .floatingMenu { transform: none; }
+  .leftTop { transform: translate(-3%, -25%) rotate(-5deg); }
+  .leftBottom { transform: translate(4%, 55%) rotate(3deg); }
+}

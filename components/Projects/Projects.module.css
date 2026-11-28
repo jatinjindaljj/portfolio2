@@ -1,91 +1,151 @@
 .section {
-  padding: 8px 20px 30px;
+  padding: 8px clamp(24px, 4vw, 52px) 72px;
+  overflow-x: clip;
   background: #fdfbf0;
   color: #000;
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: clamp(24px, 3vw, 38px);
+}
+
 .title {
-  margin: 0 10px 26px;
-  font-size: clamp(56px, 7.5vw, 110px);
+  margin: 0;
+  font-size: clamp(54px, 7vw, 112px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.045em;
   line-height: 1;
 }
 
-.list { display: grid; gap: 24px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(14px, 1.4vw, 24px);
+  row-gap: clamp(88px, 9vw, 144px);
+  align-items: start;
+}
 
 .project {
   min-width: 0;
-  padding: 14px 12px 10px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
+  --project-card-radius: 10px;
+}
+
+.cover {
+  width: 100%;
+}
+
+.cover > * {
+  width: 100%;
+}
+
+.rowCover {
+  aspect-ratio: 1805 / 959;
+}
+
+.rowCover > * {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.tallCover {
+  aspect-ratio: 887 / 600;
+}
+
+.copy {
+  padding-top: 30px;
 }
 
 .projectTitle {
-  margin: 0 12px 14px;
-  font-size: clamp(29px, 4.2vw, 62px);
-  font-weight: 800;
-  font-style: italic;
+  margin: 0;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.12;
+  line-height: 1.25;
 }
 
-.strip {
-  display: grid;
-  grid-template-columns: minmax(0, 2.7fr) repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  align-items: stretch;
+.projectLink {
+  color: inherit;
+  text-decoration: none;
 }
 
-.projectImage {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  aspect-ratio: 1.88;
-  object-fit: cover;
-  border-radius: 20px;
+.projectLink .titleText {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 320ms ease;
 }
 
-.infoPanel {
-  min-width: 0;
-  padding: 12px 12px;
-  border-radius: 10px;
+.projectLink:hover .titleText,
+.projectLink:focus-visible .titleText {
+  background-size: 100% 2px;
+}
+
+.unavailableTitle {
+  opacity: 0.62;
+}
+
+.titleEnding {
+  white-space: nowrap;
+}
+
+.titleArrow {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.3em;
+  vertical-align: -0.14em;
+}
+
+.comingSoon {
+  display: inline-block;
+  margin-left: 0.7em;
+  padding: 0.25em 0.65em;
+  border: 1px solid #c52626;
+  border-radius: 999px;
+  background-color: #c52626;
   color: #fff;
-  font-style: italic;
-}
-
-.blue { background: #073977; }
-.green { background: #1e4833; }
-
-.infoPanel h4 {
-  margin: 0 0 18px;
-  font-size: clamp(16px, 1.8vw, 26px);
-  line-height: 1.2;
-}
-
-.panelItem {
-  max-width: 100%;
-  margin: 0 0 22px;
-  color: rgba(255, 255, 255, .75);
-  font-size: clamp(13px, 1.42vw, 21px);
-  line-height: 1.1;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-size: 0.65em;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: 0.1em;
 }
 
 @media (max-width: 700px) {
-  .section { padding: 20px 16px 30px; }
-  .title { margin: 0 4px 22px; font-size: clamp(48px, 12vw, 70px); }
-  .list { gap: 18px; }
-  .project { padding: 16px 12px 12px; }
-  .projectTitle { margin: 0 4px 14px; font-size: clamp(27px, 7vw, 38px); }
-  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .projectImage { height: auto; grid-column: 1 / -1; border-radius: 14px; }
-  .infoPanel { min-height: 170px; padding: 12px; }
-  .infoPanel h4 { font-size: 16px; margin-bottom: 14px; }
-  .panelItem { font-size: 12px; margin-bottom: 14px; }
+  .section {
+    padding: 20px 24px 48px;
+  }
+
+  .header {
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: clamp(56px, 14vw, 82px);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 76px;
+  }
+
+  .tallCover + .copy {
+    position: relative;
+    margin-top: -7%;
+    padding-top: 12px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectLink .titleText { transition: none; }
 }

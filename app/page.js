@@ -1,11 +1,27 @@
-import MemorableMoments from "@/components/MemorableMoments/MemorableMoments";
+import MemorableMoments from "@/components/MemorableMoments2/MemorableMoments2";
+import WhyMe from "@/components/WhyMe/WhyMe";
 import Projects from "@/components/Projects/Projects";
+import Writings from "@/components/Writings/Writings";
+import Introduction from "@/components/Introduction/Introduction";
+import PortfolioProjects from "@/components/PortfolioProjects/PortfolioProjects";
+import { getGalleryThumbnails } from "@/components/DesignGallery/galleryData";
+import Footer from "@/components/Footer/Footer";
+import ScrollReveal from "@/components/ScrollReveal";
+import SectionIndicator from "@/components/SectionIndicator/SectionIndicator";
+import typography from "./homeTypography.module.css";
 
 export default function Page() {
   return (
-    <main>
+    <main className={typography.page}>
+      <ScrollReveal />
+      <SectionIndicator />
+      <Introduction />
       <MemorableMoments />
+      <WhyMe />
       <Projects />
+      <Writings />
+      <PortfolioProjects thumbnails={getGalleryThumbnails()} />
+      <Footer />
     </main>
   );
 }

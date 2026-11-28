@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Jatin Jindal | Portfolio",
+  title: "Portfolio | Jatin Jindal | Product Designer",
   description: "Selected projects and memorable moments from Jatin Jindal's design work.",
 };
 

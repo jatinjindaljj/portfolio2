@@ -1,66 +1,43 @@
 import styles from "./Projects.module.css";
+import FleetRFShowcase from "./FleetRFShowcase";
+import KarobuyShowcase from "./KarobuyShowcase";
+import FastinvoiceShowcase from "./FastinvoiceShowcase";
+import TWSShowcase from "./TWSShowcase";
+import HumanaShowcase from "./HumanaShowcase";
+import AnimatedProjectImage from "./AnimatedProjectImage";
+import ProjectTitle from "./ProjectTitle";
+import { projects } from "./projectData";
 
-// Add future project images to /public/projects and update the image path here.
-const projects = [
-  {
-    title: "FLEETRF’s GCS(Ground control station)",
-    image: "/projects/fleetrf-gcs.jpg",
-    imageAlt: "FleetRF ground control station on a laptop with mobile mission screens",
-    theme: "blue",
-    panels: [
-      {
-        heading: "Case Studies",
-        items: [
-          "Designing order acceptence app for Indian kirana shopkeeper",
-          "Designing the Karobuy seller side MVP app",
-        ],
-      },
-      { heading: "Result", items: ["20% Increase", "2cr Worth"] },
-    ],
-  },
-  {
-    title: "Karobuy",
-    image: "/projects/karobuy.jpg",
-    imageAlt: "Karobuy mobile shopping and order summary app screens",
-    theme: "green",
-    panels: [
-      {
-        heading: "Case Studies",
-        items: [
-          "Designing order acceptence app for Indian kirana shopkeeper",
-          "Designing the Karobuy seller side MVP app",
-        ],
-      },
-      {
-        heading: "Case Studies",
-        items: [
-          "Designing order acceptence app for Indian kirana shopkeeper",
-          "Designing the Karobuy seller side MVP app",
-        ],
-      },
-    ],
-  },
-];
+function ProjectCover({ cover }) {
+  if (cover.kind === "fleetrf") return <FleetRFShowcase cover={cover} />;
+  if (cover.kind === "karobuy") return <KarobuyShowcase cover={cover} />;
+  if (cover.kind === "fastinvoice") return <FastinvoiceShowcase cover={cover} />;
+  if (cover.kind === "tws") return <TWSShowcase cover={cover} />;
+  if (cover.kind === "humana") return <HumanaShowcase cover={cover} />;
+  return <AnimatedProjectImage src={cover.src} alt={cover.alt} />;
+}
 
 export default function Projects() {
   return (
-    <section id="projects" className={styles.section} aria-labelledby="projects-title">
-      <h2 id="projects-title" className={styles.title}>Projects</h2>
-      <div className={styles.list}>
-        {projects.map((project) => (
-          <article key={project.title} className={styles.project}>
-            <h3 className={styles.projectTitle}>{project.title}</h3>
-            <div className={styles.strip}>
-              <img className={styles.projectImage} src={project.image} alt={project.imageAlt} loading="lazy" />
-              {project.panels.map((panel, index) => (
-                <div key={`${panel.heading}-${index}`} className={`${styles.infoPanel} ${styles[project.theme]}`}>
-                  <h4>{panel.heading}</h4>
-                  {panel.items.map((item) => <p key={item} className={styles.panelItem}>{item}</p>)}
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
+    <section id="case-studies" className={styles.section} aria-labelledby="case-studies-title">
+      <div className={styles.container}>
+        <header className={styles.header} data-scroll-stop>
+          <h2 id="case-studies-title" className={styles.title}>Case Studies</h2>
+          <p>The part you might have been waiting for</p>
+        </header>
+
+        <div className={styles.grid}>
+          {projects.filter((project) => !project.hidden).map((project) => (
+            <article key={project.id} className={styles.project} data-scroll-stop>
+              <div className={`${styles.cover} ${["tws", "humana"].includes(project.cover.kind) ? styles.tallCover : styles.rowCover}`}>
+                <ProjectCover cover={project.cover} />
+              </div>
+              <div className={styles.copy}>
+                <ProjectTitle title={project.displayTitle || project.title} href={project.caseStudyUrl} comingSoon={project.comingSoon} />
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

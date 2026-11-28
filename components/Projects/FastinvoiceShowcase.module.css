@@ -1,0 +1,64 @@
+.showcase {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1805 / 959;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--project-card-radius, 10px);
+  background-color: #01090e;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: 0 8px 18px rgba(20, 24, 28, .12), 0 2px 5px rgba(20, 24, 28, .06);
+}
+
+.layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  transition: transform 1050ms cubic-bezier(.16, 1, .3, 1), opacity 550ms ease;
+}
+
+.leftImage {
+  z-index: 2;
+  top: 5%;
+  left: 10%;
+  width: 40%;
+  transform: translate(-45%, 6%) scale(.94);
+}
+
+.rightTop {
+  z-index: 3;
+  top: 6%;
+  right: 12%;
+  width: 30%;
+  transform: translate(65%, -18%) scale(.94);
+  transition-delay: 160ms;
+}
+
+.rightBottom {
+  z-index: 2;
+  top: 60%;
+  right: 12%;
+  width: 30%;
+  transform: translate(55%, 35%) scale(.92);
+  transition-delay: 320ms;
+}
+
+.entered .layer {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .entered .layer {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

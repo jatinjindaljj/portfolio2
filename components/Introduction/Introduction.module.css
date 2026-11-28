@@ -1,0 +1,187 @@
+.introduction {
+  width: 100%;
+  padding-bottom: 32svh;
+  background: #fdfbf0;
+  color: #000;
+  font-family: "Portfolio Geist", Arial, sans-serif;
+}
+
+.beat {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 78svh;
+  padding: 15vh 20px;
+  text-align: center;
+}
+
+.beat:first-child {
+  min-height: 96svh;
+}
+
+.beat:last-child {
+  min-height: 100svh;
+}
+
+.text {
+  position: relative;
+  max-width: 100%;
+}
+
+.revealPoint {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.line {
+  display: block;
+  font-size: clamp(44px, 3.5vw, 70px);
+  font-weight: 100;
+  letter-spacing: -.025em;
+  line-height: 1.38;
+}
+
+.line:not(.welcome),
+.welcomePart,
+.phrase {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(5px);
+  transition: opacity 1.35s ease, transform 1.35s cubic-bezier(.22, 1, .36, 1), filter 1.35s ease;
+}
+
+.line:nth-child(2),
+.welcomePart:nth-child(2) {
+  transition-delay: 180ms;
+}
+
+.line:nth-child(3) {
+  transition-delay: 360ms;
+}
+
+.visible .line:not(.welcome),
+.visible .welcomePart,
+.visible .phrase {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.emphasis {
+  font-weight: 700;
+}
+
+
+.beat:first-child .emphasis,
+.beat[data-beat="purpose"] .emphasis,
+.portfolioBold {
+  font-style: italic;
+}
+
+.nameGlitch { display: inline-block; }
+
+.phrase {
+  --phrase-delay: 360ms;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  transition-delay: var(--phrase-delay);
+}
+
+.phrase:nth-child(2) { --phrase-delay: 960ms; }
+.phrase:nth-child(3) { --phrase-delay: 1560ms; }
+
+.phraseIcon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1.3em;
+  font-style: normal;
+  line-height: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.9);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .phrase:hover .phraseIcon {
+    opacity: .75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phraseIcon { transition: opacity 180ms ease, transform 220ms ease-out; }
+  .visible .phraseIcon {
+    animation: phraseIconReveal 1s ease-in-out var(--phrase-delay);
+  }
+
+  .beat[data-beat="purpose"] .emphasis {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+@keyframes phraseIconReveal {
+  0%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.9);
+  }
+  30%, 65% {
+    opacity: .75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.visible .nameGlitch { animation: nameGlitch 650ms steps(1, end) 900ms both; }
+@keyframes nameGlitch {
+  0%, 100% { transform: translateX(0); text-shadow: none; }
+  12% { transform: translateX(-3px); text-shadow: 3px 0 #ee547b, -3px 0 #43b9d6; }
+  24% { transform: translateX(2px); text-shadow: -3px 0 #ee547b, 3px 0 #43b9d6; }
+  36%, 65% { transform: translateX(0); text-shadow: none; }
+  48% { transform: translateX(2px); text-shadow: 2px 0 #ee547b, -2px 0 #43b9d6; }
+  76% { transform: translateX(-1px); text-shadow: -2px 0 #ee547b, 2px 0 #43b9d6; }
+}
+
+.welcome {
+  font-weight: 100;
+}
+.welcomePart { display: inline-block; }
+.portfolioBold { font-weight: 700; }
+
+@media (max-width: 700px) {
+  .beat {
+    min-height: 72svh;
+    padding: 12vh 18px;
+  }
+
+  .beat:first-child {
+    min-height: 66svh;
+  }
+
+  .beat:last-child {
+    min-height: 100svh;
+  }
+
+  .line {
+    font-size: clamp(22px, 5.8vw, 27px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visible .nameGlitch { animation: none; }
+  .line:not(.welcome),
+  .welcomePart,
+  .phrase {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

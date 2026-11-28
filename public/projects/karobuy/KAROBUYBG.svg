@@ -1,0 +1,64 @@
+<svg width="887" height="499" viewBox="0 0 887 499" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6814_13289)">
+<rect width="887" height="498.938" rx="9.81195" fill="url(#paint0_linear_6814_13289)"/>
+<rect width="887" height="498.938" rx="9.81195" fill="url(#paint1_linear_6814_13289)" fill-opacity="0.83"/>
+<g filter="url(#filter0_f_6814_13289)">
+<path d="M839.029 264.687C839.029 329.147 641.189 210.466 585.967 210.466C530.745 210.466 572.358 202.382 572.358 137.922C572.358 73.461 793.46 67.7024 848.682 67.7024C894.826 75.4349 839.029 200.226 839.029 264.687Z" fill="url(#paint2_radial_6814_13289)"/>
+</g>
+<g filter="url(#filter1_f_6814_13289)">
+<path d="M820.38 536.478C820.38 600.938 622.541 482.257 567.319 482.257C512.096 482.257 553.709 474.173 553.709 409.713C553.709 345.252 750.089 394.931 805.312 394.931C845.103 441.783 820.38 472.017 820.38 536.478Z" fill="url(#paint3_radial_6814_13289)"/>
+</g>
+<g filter="url(#filter2_f_6814_13289)">
+<path d="M455.436 393.959C455.436 458.42 127.495 414.921 72.2726 414.921C17.0503 414.921 188.765 331.655 188.765 267.194C188.765 202.734 479.123 157.972 534.345 157.972C580.489 165.705 455.436 329.499 455.436 393.959Z" fill="url(#paint4_radial_6814_13289)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_6814_13289" x="453.397" y="-36.2211" width="517.48" height="424.012" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="51.9618" result="effect1_foregroundBlur_6814_13289"/>
+</filter>
+<filter id="filter1_f_6814_13289" x="434.748" y="272.733" width="497.144" height="386.849" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="51.9618" result="effect1_foregroundBlur_6814_13289"/>
+</filter>
+<filter id="filter2_f_6814_13289" x="-42.5954" y="54.0489" width="691.089" height="479.147" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="51.9618" result="effect1_foregroundBlur_6814_13289"/>
+</filter>
+<linearGradient id="paint0_linear_6814_13289" x1="13.982" y1="2.53853e-05" x2="899.755" y2="498.938" gradientUnits="userSpaceOnUse">
+<stop/>
+<stop offset="0.47" stop-color="#00997E"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_6814_13289" x1="507.768" y1="-9.56664" x2="168.275" y2="528.128" gradientUnits="userSpaceOnUse">
+<stop/>
+<stop offset="0.0896235"/>
+<stop offset="0.914737"/>
+<stop offset="1"/>
+</linearGradient>
+<radialGradient id="paint2_radial_6814_13289" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(660.655 130.587) rotate(90) scale(186.083 159.414)">
+<stop stop-color="white"/>
+<stop offset="0.739" stop-color="#21A355"/>
+<stop offset="0.859" stop-color="white"/>
+<stop offset="1" stop-color="#034E1C"/>
+</radialGradient>
+<radialGradient id="paint3_radial_6814_13289" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(642.006 402.378) rotate(90) scale(186.083 159.415)">
+<stop stop-color="white"/>
+<stop offset="0.739" stop-color="#21A355"/>
+<stop offset="0.859" stop-color="white"/>
+<stop offset="1" stop-color="#034E1C"/>
+</radialGradient>
+<radialGradient id="paint4_radial_6814_13289" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(277.063 259.859) rotate(90) scale(186.083 159.414)">
+<stop stop-color="white"/>
+<stop offset="0.739" stop-color="#21A355"/>
+<stop offset="0.859" stop-color="white"/>
+<stop offset="1" stop-color="#034E1C"/>
+</radialGradient>
+<clipPath id="clip0_6814_13289">
+<rect width="887" height="498.938" rx="9.81195" fill="white"/>
+</clipPath>
+</defs>
+</svg>
