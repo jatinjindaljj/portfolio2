@@ -1,6 +1,7 @@
 import MemorableMoments from "@/components/MemorableMoments2/MemorableMoments2";
 import WhyMe from "@/components/WhyMe/WhyMe";
 import Projects from "@/components/Projects/Projects";
+// import CaseStudies2 from "@/components/CaseStudies2/CaseStudies2";
 import Writings from "@/components/Writings/Writings";
 import Introduction from "@/components/Introduction/Introduction";
 import PortfolioProjects from "@/components/PortfolioProjects/PortfolioProjects";
@@ -19,6 +20,7 @@ export default function Page() {
       <MemorableMoments />
       <WhyMe />
       <Projects />
+      {/* <CaseStudies2 /> */}
       <Writings />
       <PortfolioProjects thumbnails={getGalleryThumbnails()} />
       <Footer />

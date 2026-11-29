@@ -45,7 +45,7 @@ export default function Writings() {
     <section id="writings" className={styles.section} aria-labelledby="writings-title" data-scroll-stop>
       <header className={styles.header}>
         <h2 id="writings-title" className={styles.title}>Articles</h2>
-        <p>Because sharing is caring :-)</p>
+        <p>Ideas, learnings, and perspectives on design.</p>
       </header>
       <ul className={styles.list}>
         {writings.map(({ title, href }, index) => (

@@ -7,14 +7,21 @@ const imageExtensions = new Set([".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg
 const videoExtensions = new Set([".m4v", ".mov", ".mp4", ".webm"]);
 const accents = ["#8bdcc8", "#96a9ff", "#f6b071", "#d4a0f7", "#b9e88f", "#f58fa2"];
 const surfaces = ["#112d2a", "#172042", "#402318", "#302044", "#24351b", "#3c1c28"];
+// Both layouts use the numbered previews. Mobile also layers in the alternate versions.
+const collageOrder = ["1.png", "2.png", "2 copy.png", "5.png", "4 copy.png", "4.png", "3 copy.png", "3.png"];
 
 export function getGalleryThumbnails() {
-  return readdirSync(path.join(galleryDirectory, "low"), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && imageExtensions.has(path.extname(entry.name).toLowerCase()))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-    .map((entry) => ({
-      id: entry.name,
-      src: `/design-gallery/low/${encodeURIComponent(entry.name)}`,
+  const availableFiles = new Set(
+    readdirSync(path.join(galleryDirectory, "low"), { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name),
+  );
+
+  return collageOrder
+    .filter((filename) => availableFiles.has(filename))
+    .map((filename) => ({
+      id: filename,
+      src: `/design-gallery/low/${encodeURIComponent(filename)}`,
     }));
 }
 

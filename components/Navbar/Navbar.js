@@ -5,8 +5,9 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { label: "Home", href: "#hero" },
   { label: "Moments", href: "#moments" },
-  { label: "Why Me", href: "#why-me" },
+  { label: "About Me", href: "#why-me" },
   { label: "Case Studies", href: "#case-studies" },
+  // { label: "Case Studies 2", href: "#case-studies-2" },
   { label: "Articles", href: "#writings" },
   { label: "Design Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },

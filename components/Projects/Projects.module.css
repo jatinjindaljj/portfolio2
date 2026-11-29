@@ -33,8 +33,19 @@
 }
 
 .project {
+  position: relative;
   min-width: 0;
   --project-card-radius: 10px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project:has(.projectLink) {
+    transition: transform 200ms ease;
+  }
+
+  .project:has(.projectLink):hover {
+    transform: translateY(-4px);
+  }
 }
 
 .cover {
@@ -70,9 +81,36 @@
   line-height: 1.25;
 }
 
+.description {
+  margin: 10px 0 0;
+  font-family: "Portfolio Geist", Arial, sans-serif;
+  font-size: var(--type-body, 1rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #444;
+}
+
 .projectLink {
   color: inherit;
   text-decoration: none;
+}
+
+/* Extend the title link over the preview and description without nested links. */
+.projectLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: var(--project-card-radius);
+}
+
+.projectLink:focus-visible {
+  outline: none;
+}
+
+.projectLink:focus-visible::after {
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
 }
 
 .projectLink .titleText {
@@ -120,6 +158,10 @@
   vertical-align: 0.1em;
 }
 
+.mobileComingSoon {
+  display: none;
+}
+
 @media (max-width: 700px) {
   .section {
     padding: 20px 24px 48px;
@@ -131,6 +173,17 @@
 
   .title {
     font-size: clamp(56px, 14vw, 82px);
+  }
+
+  .projectTitle .comingSoon {
+    display: none;
+  }
+
+  .mobileComingSoon {
+    display: inline-block;
+    margin: 10px 0 0;
+    font-size: calc(var(--type-title, 1.25rem) * .65);
+    line-height: 1.3;
   }
 
   .grid {

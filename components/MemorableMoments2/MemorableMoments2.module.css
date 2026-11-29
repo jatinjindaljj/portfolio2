@@ -86,3 +86,10 @@
 .track > :nth-child(even) .print { transform: rotate(1deg); }
 .print img { display: block; width: 100%; height: auto; border-radius: 5px; }
 
+@media (max-width: 700px) {
+  .print img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+

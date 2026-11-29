@@ -23,7 +23,7 @@ export default function Projects() {
       <div className={styles.container}>
         <header className={styles.header} data-scroll-stop>
           <h2 id="case-studies-title" className={styles.title}>Case Studies</h2>
-          <p>The part you might have been waiting for</p>
+          <p>A deeper look at real projects, problems, and design solutions.</p>
         </header>
 
         <div className={styles.grid}>
@@ -34,6 +34,8 @@ export default function Projects() {
               </div>
               <div className={styles.copy}>
                 <ProjectTitle title={project.displayTitle || project.title} href={project.caseStudyUrl} comingSoon={project.comingSoon} />
+                {project.description && <p className={styles.description}>{project.description}</p>}
+                {project.comingSoon && <span className={`${styles.comingSoon} ${styles.mobileComingSoon}`}>Coming soon</span>}
               </div>
             </article>
           ))}

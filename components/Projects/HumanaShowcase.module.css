@@ -18,7 +18,7 @@
 
 .card {
   position: absolute;
-  inset: 9% 0 15%;
+  inset: 9% 0 var(--project-card-bottom-inset, 15%);
   border-radius: var(--project-card-radius, 10px);
   background: radial-gradient(ellipse at 60% 42%, #5a1ca2 0%, #401673 48%, #1c1921 100%);
   box-shadow: 0 8px 18px rgba(20, 24, 28, .12), 0 2px 5px rgba(20, 24, 28, .06);

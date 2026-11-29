@@ -38,6 +38,7 @@ function getNumberedImages(folder) {
 export const projects = [
   {
     id: "fleetrf",
+    description: "Designing a seamless mission planning experience for drone operations.",
     folder: "fleetrf",
     comingSoon: true,
     displayTitle: "FLEETRF’s GCS Mission creation Flow",
@@ -111,6 +112,7 @@ export const projects = [
   },
   {
     id: "fastinvoice",
+    description: "A simple, trusted, and conversion-focused onboarding experience from the ground up.",
     folder: "FASTINVOICE",
     title: "Fastinvoice",
     displayTitle: "Designing the onboarding flow for an early stage startup.",
@@ -128,6 +130,7 @@ export const projects = [
   },
   {
     id: "tws",
+    description: "Real-time, reliable, and easy-to-understand device status for better, faster decisions.",
     folder: "TWS",
     displayTitle: "Showing the accurate status of an electronic device to make critical decisions faster.",
     caseStudyUrl: "https://quill-grip-eea.notion.site/Showing-the-accurate-status-of-an-electronic-device-to-make-critical-decisions-faster-df613a41f49d4710b079945e462471ab?source=copy_link",
@@ -168,6 +171,7 @@ export const projects = [
   },
   {
     id: "humana",
+    description: "A cleaner, more focused experience that helps users understand, act, and get things done effortlessly.",
     folder: "Humana",
     title: "Humana",
     displayTitle: "Redesigning to increase Clarity and Simplicty",

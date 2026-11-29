@@ -62,8 +62,8 @@ export default function WhyMe() {
   return (
     <section id="why-me" className={styles.section} aria-labelledby="why-me-title">
       <header data-scroll-stop>
-        <h2 id="why-me-title" className={styles.title}>Why me?</h2>
-        <p className={styles.intro}>Not boasting, just years of experience.</p>
+        <h2 id="why-me-title" className={styles.title}>About Me</h2>
+        <p className={styles.intro}>My approach, process, and what I value.</p>
       </header>
 
       <div className={styles.panel} data-scroll-stop>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projectItems } from "./projectItems";
 import styles from "./PortfolioProjects.module.css";
@@ -31,6 +31,10 @@ function youtubeEmbedUrl(src) {
 }
 
 function ProjectMedia({ image, projectTitle, index }) {
+  const [detailsOpen, setDetailsOpen] = useState(true);
+  const [mobileFullscreen, setMobileFullscreen] = useState(false);
+  const fullscreenScrollRef = useRef(null);
+  const detailsId = useId();
   const [playingVideo, setPlayingVideo] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
@@ -47,6 +51,41 @@ function ProjectMedia({ image, projectTitle, index }) {
   const hasStructuredText = Boolean(image.designGoal || hasPrinciples);
   const hasText = Boolean(image.heading || image.text || hasStructuredText);
   const isImage = image.type === "image" && !playingVideo;
+  const canToggleDetails = hasStructuredText && playingVideo;
+  const detailsCollapsed = canToggleDetails && !detailsOpen;
+
+  useEffect(() => {
+    if (playingVideo) imageRef.current?.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+  }, [playingVideo]);
+
+  useLayoutEffect(() => {
+    if (mobileFullscreen || !fullscreenScrollRef.current) return;
+    const { viewerContent, scrollTop } = fullscreenScrollRef.current;
+    fullscreenScrollRef.current = null;
+    viewerContent.scrollTo({ top: scrollTop, behavior: "instant" });
+  }, [mobileFullscreen]);
+
+  function closeVideo() {
+    videoRef.current?.pause();
+    setPlayingVideo(false);
+    setVideoError(false);
+    setDetailsOpen(true);
+    setMobileFullscreen(false);
+  }
+
+  function exitMobileFullscreen() {
+    setMobileFullscreen(false);
+    setDetailsOpen(true);
+  }
+
+  function toggleDetails() {
+    if (detailsOpen && window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 700px)").matches) {
+      const viewerContent = imageRef.current?.closest(`.${styles.viewerContent}`);
+      if (viewerContent) fullscreenScrollRef.current = { viewerContent, scrollTop: viewerContent.scrollTop };
+      setMobileFullscreen(true);
+    }
+    setDetailsOpen(!detailsOpen);
+  }
 
   useEffect(() => {
     const button = playButtonRef.current;
@@ -105,7 +144,20 @@ function ProjectMedia({ image, projectTitle, index }) {
   }
 
   return (
-    <div className={`${styles.feature} ${hasText ? styles.withText : ""} ${hasStructuredText ? styles.withStructuredText : ""}`} role="group" aria-label={`${projectTitle} media ${index + 1}`}>
+    <div
+      className={`${styles.feature} ${hasText ? styles.withText : ""} ${hasStructuredText ? styles.withStructuredText : ""}`}
+      data-details-collapsed={detailsCollapsed ? "" : undefined}
+      data-mobile-fullscreen={mobileFullscreen ? "" : undefined}
+      role="group"
+      aria-label={`${projectTitle} media ${index + 1}`}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Escape" && mobileFullscreen) {
+          event.preventDefault();
+          event.stopPropagation();
+          exitMobileFullscreen();
+        }
+      }}
+    >
       <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""}`}>
         <div
           ref={imageRef}
@@ -114,8 +166,7 @@ function ProjectMedia({ image, projectTitle, index }) {
           onKeyDown={(event) => {
             if (event.key === "Escape" && playingVideo) {
               event.preventDefault();
-              setPlayingVideo(false);
-              setVideoError(false);
+              closeVideo();
               return;
             }
           }}
@@ -154,23 +205,46 @@ function ProjectMedia({ image, projectTitle, index }) {
           ) : <p className={styles.invalidMedia}>Invalid YouTube URL</p>)}
         </div>
         {isImage && image.videoSrc && (
-          <button ref={playButtonRef} className={styles.centerPlay} type="button" aria-label={`Play video for ${projectTitle}`} onClick={() => { setVideoProgress(0); setPlayingVideo(true); setVideoError(false); }}>
+          <button ref={playButtonRef} className={styles.centerPlay} type="button" aria-label={`Play video for ${projectTitle}`} onClick={() => {
+            setVideoProgress(0);
+            setVideoError(false);
+            setPlayingVideo(true);
+          }}>
             <span className={styles.playIcon}><PlayerIcon name="play" /></span>
             <span className={styles.playHint}>Play video</span>
           </button>
         )}
-        {isImage && <div className={styles.zoomControls} role="group" aria-label={`${projectTitle} image ${index + 1} zoom controls`}>
+        {/* {isImage && <div className={styles.zoomControls} role="group" aria-label={`${projectTitle} image ${index + 1} zoom controls`}>
           {zoom > 1 && <button type="button" onClick={() => updateZoom(zoom - 0.5)} aria-label="Zoom out"><PlayerIcon name="minus" /></button>}
           <button type="button" onClick={() => updateZoom(zoom + 0.5)} disabled={zoom >= 5} aria-label="Zoom in"><PlayerIcon name="plus" /></button>
-        </div>}
+        </div>} */}
         {playingVideo && <div className={styles.videoToolbar}>
           <button type="button" aria-label={videoPaused ? "Play video" : "Pause video"} onClick={() => { const video = videoRef.current; if (video?.paused) video.play(); else video?.pause(); }}><PlayerIcon name={videoPaused ? "play" : "pause"} /></button>
           <input type="range" min="0" max="100" step="0.1" value={videoProgress} aria-label="Video position" onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(videoRef.current?.duration)) { videoRef.current.currentTime = videoRef.current.duration * value / 100; setVideoProgress(value); } }} />
-          <button type="button" aria-label="Close video and return to image" onClick={() => { videoRef.current?.pause(); setPlayingVideo(false); setVideoError(false); }}><PlayerIcon name="close" /></button>
+          <button
+            type="button"
+            aria-label={mobileFullscreen ? "Exit fullscreen" : "Close video and return to image"}
+            onClick={mobileFullscreen ? exitMobileFullscreen : closeVideo}
+          >
+            <PlayerIcon name="close" />
+          </button>
         </div>}
       </div>
+      {canToggleDetails && !mobileFullscreen && (
+        <button
+          className={styles.detailsToggle}
+          type="button"
+          aria-expanded={detailsOpen}
+          aria-controls={detailsId}
+          onClick={toggleDetails}
+        >
+          {detailsOpen ? "Fullscreen" : "Show details"}
+          {detailsOpen && <span className={styles.desktopFullscreenArrow} aria-hidden="true">→</span>}
+          {!detailsOpen && <span aria-hidden="true">←</span>}
+        </button>
+      )}
       {hasText && (
-        <div className={styles.featureText}>
+        <div className={styles.featureText} id={hasStructuredText ? detailsId : undefined} aria-hidden={detailsCollapsed || undefined}>
           {hasStructuredText && image.heading && <h4 className={styles.mediaTitle}>{image.heading}</h4>}
           {image.heading && !hasStructuredText && <h4 className={styles.textHeading}>{image.heading}</h4>}
           {image.text && <p>{image.text}</p>}
@@ -266,14 +340,14 @@ export default function PortfolioProjects({ thumbnails = [] }) {
   return (
     <section id="gallery" className={styles.section} aria-labelledby="gallery-title" data-scroll-stop>
       <div className={styles.stage}>
-        <header className={styles.header}>
+        <header>
           <h2 id="gallery-title" className={styles.title}>Design Gallery</h2>
-          <p>More ideas, explorations, and details along the way.</p>
+          <p>A few ideas, explorations, and designs along the way.</p>
         </header>
         <button ref={collageRef} className={`${styles.collage} ${collageVisible ? styles.collageVisible : ""}`} type="button" onClick={() => setIsGalleryOpen(true)} aria-label="Open the full Design Gallery">
           <span className={styles.collageGrid} aria-hidden="true">
             {thumbnails.map((thumbnail, index) => (
-              <span key={thumbnail.id} className={styles.collageImage} style={{ "--collage-index": index }}>
+              <span key={thumbnail.id} className={styles.collageImage} data-preview={thumbnail.id} style={{ "--collage-index": index }}>
                 <img src={thumbnail.src} alt="" loading="lazy" draggable={false} />
               </span>
             ))}

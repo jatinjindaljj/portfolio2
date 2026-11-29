@@ -6,8 +6,9 @@ import styles from "./SectionIndicator.module.css";
 const sections = [
   { id: "introduction", label: "Introduction" },
   { id: "moments", label: "Memorable Moments" },
-  { id: "why-me", label: "Why me?" },
+  { id: "why-me", label: "About Me" },
   { id: "case-studies", label: "Case Studies" },
+  // { id: "case-studies-2", label: "Case Studies 2" },
   { id: "writings", label: "Articles" },
   { id: "gallery", label: "Design Gallery" },
   { id: "contact", label: "Let’s Connect" },
