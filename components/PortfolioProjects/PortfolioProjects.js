@@ -5,6 +5,10 @@ import Image from "next/image";
 import { projectItems } from "./projectItems";
 import styles from "./PortfolioProjects.module.css";
 
+const MOBILE_VIEW = "(max-width: 700px), (pointer: coarse) and (max-height: 700px)";
+const DESKTOP_AUTOPLAY_DELAY = 2000;
+const MOBILE_AUTOPLAY_DELAY = 3000;
+
 function PlayerIcon({ name }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {name === "play" && <path d="m9 5 11 7-11 7V5Z" fill="currentColor" stroke="none" />}
@@ -12,6 +16,9 @@ function PlayerIcon({ name }) {
     {name === "close" && <path d="m6 6 12 12M18 6 6 18" />}
     {name === "plus" && <path d="M12 5v14M5 12h14" />}
     {name === "minus" && <path d="M5 12h14" />}
+    {(name === "sound" || name === "muted") && <path d="M11 5 6 9H3v6h3l5 4V5Z" />}
+    {name === "sound" && <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />}
+    {name === "muted" && <path d="m15 10 4 4m0-4-4 4" />}
   </svg>;
 }
 
@@ -39,8 +46,13 @@ function ProjectMedia({ image, projectTitle, index }) {
   const [videoError, setVideoError] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
   const [videoPaused, setVideoPaused] = useState(false);
-  const videoRef = useRef(null);
+  const [videoMuted, setVideoMuted] = useState(false);
+  const [mobileVideoLoading, setMobileVideoLoading] = useState(false);
+  const videoStartedRef = useRef(false);
+  const autoplayRef = useRef(false);
+  const [countdownDelay, setCountdownDelay] = useState(0);
   const playButtonRef = useRef(null);
+  const videoRef = useRef(null);
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -53,10 +65,90 @@ function ProjectMedia({ image, projectTitle, index }) {
   const isImage = image.type === "image" && !playingVideo;
   const canToggleDetails = hasStructuredText && playingVideo;
   const detailsCollapsed = canToggleDetails && !detailsOpen;
+  const startVideo = useCallback((automatic = false) => {
+    setCountdownDelay(0);
+    videoStartedRef.current = true;
+    autoplayRef.current = automatic;
+    if (!automatic) setMobileVideoLoading(false);
+    setVideoMuted(automatic);
+    setVideoProgress(0);
+    setVideoError(false);
+    setVideoPaused(true);
+    setPlayingVideo(true);
+  }, []);
+
+  const closeVideo = useCallback(() => {
+    autoplayRef.current = false;
+    videoRef.current?.pause();
+    setPlayingVideo(false);
+    setVideoError(false);
+    setMobileVideoLoading(false);
+    setDetailsOpen(true);
+    setMobileFullscreen(false);
+  }, []);
 
   useEffect(() => {
-    if (playingVideo) imageRef.current?.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+    if (playingVideo && !autoplayRef.current) {
+      imageRef.current?.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+    }
   }, [playingVideo]);
+
+  useEffect(() => {
+    const frame = imageRef.current;
+    const playButton = playButtonRef.current;
+    const viewer = frame?.closest(`.${styles.viewerContent}`);
+    if (!frame || !playButton || !viewer) return;
+
+    const mobile = window.matchMedia(MOBILE_VIEW);
+    let frameRatio = 0;
+    let buttonRatio = 0;
+    let timer;
+
+    function updateAutoplay() {
+      if (videoStartedRef.current) return;
+      const inView = frameRatio >= 0.5 && buttonRatio >= 0.99;
+      if (!inView || document.hidden || getComputedStyle(frame).visibility !== "visible") {
+        clearTimeout(timer);
+        timer = undefined;
+        setCountdownDelay(0);
+        setMobileVideoLoading(false);
+        return;
+      }
+      if (timer !== undefined) return;
+
+      const delay = mobile.matches ? MOBILE_AUTOPLAY_DELAY : DESKTOP_AUTOPLAY_DELAY;
+      setCountdownDelay(delay);
+      setMobileVideoLoading(mobile.matches);
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (videoStartedRef.current) return;
+        if (!document.hidden && getComputedStyle(frame).visibility === "visible") startVideo(true);
+        else {
+          setCountdownDelay(0);
+          setMobileVideoLoading(false);
+        }
+      }, delay);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === frame) frameRatio = entry.intersectionRatio;
+        else buttonRatio = entry.intersectionRatio;
+      }
+      if (autoplayRef.current && frameRatio < 0.01 && !frame.closest("[data-mobile-fullscreen]")) {
+        closeVideo();
+      }
+      updateAutoplay();
+    }, { root: viewer, rootMargin: "-64px 0px 0px", threshold: [0.01, 0.5, 0.99] });
+    observer.observe(frame);
+    observer.observe(playButton);
+    document.addEventListener("visibilitychange", updateAutoplay);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateAutoplay);
+    };
+  }, [closeVideo, image.videoSrc, startVideo]);
 
   useLayoutEffect(() => {
     if (mobileFullscreen || !fullscreenScrollRef.current) return;
@@ -65,38 +157,19 @@ function ProjectMedia({ image, projectTitle, index }) {
     viewerContent.scrollTo({ top: scrollTop, behavior: "instant" });
   }, [mobileFullscreen]);
 
-  function closeVideo() {
-    videoRef.current?.pause();
-    setPlayingVideo(false);
-    setVideoError(false);
-    setDetailsOpen(true);
-    setMobileFullscreen(false);
-  }
-
   function exitMobileFullscreen() {
     setMobileFullscreen(false);
     setDetailsOpen(true);
   }
 
-  function toggleDetails() {
-    if (detailsOpen && window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 700px)").matches) {
+  function expandPlayer() {
+    if (window.matchMedia(MOBILE_VIEW).matches) {
       const viewerContent = imageRef.current?.closest(`.${styles.viewerContent}`);
       if (viewerContent) fullscreenScrollRef.current = { viewerContent, scrollTop: viewerContent.scrollTop };
       setMobileFullscreen(true);
     }
-    setDetailsOpen(!detailsOpen);
+    setDetailsOpen(false);
   }
-
-  useEffect(() => {
-    const button = playButtonRef.current;
-    if (!button) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      button.toggleAttribute("data-in-view", entry.intersectionRatio >= 0.5);
-    }, { threshold: 0.5 });
-    observer.observe(button);
-    return () => observer.disconnect();
-  }, [isImage, image.videoSrc]);
 
   const updateZoom = useCallback((value, focalPoint) => {
     const nextZoom = Math.max(1, Math.min(5, value));
@@ -161,7 +234,7 @@ function ProjectMedia({ image, projectTitle, index }) {
       <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""}`}>
         <div
           ref={imageRef}
-          className={`${styles.featureImage} ${isImage && zoom === 1 ? styles.clickToZoom : ""} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
+          className={`${styles.featureImage} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
           style={{ "--image-zoom": zoom, "--image-pan-x": `${pan.x}px`, "--image-pan-y": `${pan.y}px` }}
           onKeyDown={(event) => {
             if (event.key === "Escape" && playingVideo) {
@@ -197,20 +270,30 @@ function ProjectMedia({ image, projectTitle, index }) {
           onLostPointerCapture={stopPanning}
         >
           {isImage && <Image src={image.src} alt={image.alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />}
-          {playingVideo && <video ref={videoRef} className={styles.mediaVideo} src={image.videoSrc} autoPlay playsInline preload="metadata" aria-label={`${projectTitle} video ${index + 1}`} onPlay={() => setVideoPaused(false)} onPause={() => setVideoPaused(true)} onTimeUpdate={(event) => { const video = event.currentTarget; setVideoProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }} onError={() => setVideoError(true)} />}
+          {mobileVideoLoading && <span className={styles.mobileVideoSpinner} role="status" aria-label="Loading video" />}
+          {playingVideo && <video ref={videoRef} className={styles.mediaVideo} src={image.videoSrc} autoPlay muted={videoMuted} playsInline preload="metadata" aria-label={`${projectTitle} video ${index + 1}`} onCanPlay={() => setMobileVideoLoading(false)} onPlay={() => setVideoPaused(false)} onPause={() => setVideoPaused(true)} onTimeUpdate={(event) => { const video = event.currentTarget; setVideoProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }} onError={() => { setVideoError(true); setMobileVideoLoading(false); }} />}
           {playingVideo && videoError && <p className={styles.videoError} role="alert">This video could not be loaded.</p>}
           {image.type === "video" && <video ref={videoRef} className={styles.mediaVideo} src={image.src} controls preload="metadata" playsInline aria-label={image.heading || `${projectTitle} video ${index + 1}`} />}
           {image.type === "youtube" && (youtubeEmbedUrl(image.src) ? (
             <iframe className={styles.mediaVideo} src={youtubeEmbedUrl(image.src)} title={image.heading || `${projectTitle} YouTube video ${index + 1}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : <p className={styles.invalidMedia}>Invalid YouTube URL</p>)}
         </div>
-        {isImage && image.videoSrc && (
-          <button ref={playButtonRef} className={styles.centerPlay} type="button" aria-label={`Play video for ${projectTitle}`} onClick={() => {
-            setVideoProgress(0);
-            setVideoError(false);
-            setPlayingVideo(true);
-          }}>
-            <span className={styles.playIcon}><PlayerIcon name="play" /></span>
+        {image.type === "image" && image.videoSrc && (
+          <button ref={playButtonRef} className={styles.centerPlay} type="button" hidden={!isImage} aria-label={`Play video for ${projectTitle}`} onClick={() => startVideo()}>
+            <span className={styles.playIcon}>
+              <PlayerIcon name="play" />
+              {countdownDelay > 0 && (
+                <svg
+                  className={styles.playCountdown}
+                  style={{ "--play-countdown-duration": `${countdownDelay}ms` }}
+                  viewBox="0 0 44 44"
+                  aria-hidden="true"
+                >
+                  <circle cx="22" cy="22" r="20" />
+                  <circle className={styles.playCountdownFill} cx="22" cy="22" r="20" pathLength="1" />
+                </svg>
+              )}
+            </span>
             <span className={styles.playHint}>Play video</span>
           </button>
         )}
@@ -221,6 +304,11 @@ function ProjectMedia({ image, projectTitle, index }) {
         {playingVideo && <div className={styles.videoToolbar}>
           <button type="button" aria-label={videoPaused ? "Play video" : "Pause video"} onClick={() => { const video = videoRef.current; if (video?.paused) video.play(); else video?.pause(); }}><PlayerIcon name={videoPaused ? "play" : "pause"} /></button>
           <input type="range" min="0" max="100" step="0.1" value={videoProgress} aria-label="Video position" onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(videoRef.current?.duration)) { videoRef.current.currentTime = videoRef.current.duration * value / 100; setVideoProgress(value); } }} />
+          {autoplayRef.current && (
+            <button type="button" aria-label={videoMuted ? "Unmute video" : "Mute video"} onClick={() => setVideoMuted((muted) => !muted)}>
+              <PlayerIcon name={videoMuted ? "muted" : "sound"} />
+            </button>
+          )}
           <button
             type="button"
             aria-label={mobileFullscreen ? "Exit fullscreen" : "Close video and return to image"}
@@ -236,7 +324,7 @@ function ProjectMedia({ image, projectTitle, index }) {
           type="button"
           aria-expanded={detailsOpen}
           aria-controls={detailsId}
-          onClick={toggleDetails}
+          onClick={detailsOpen ? expandPlayer : exitMobileFullscreen}
         >
           {detailsOpen ? "Fullscreen" : "Show details"}
           {detailsOpen && <span className={styles.desktopFullscreenArrow} aria-hidden="true">→</span>}
