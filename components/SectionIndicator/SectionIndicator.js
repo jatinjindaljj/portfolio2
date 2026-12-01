@@ -17,7 +17,6 @@ const sections = [
 export default function SectionIndicator() {
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState("introduction");
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -43,8 +42,6 @@ export default function SectionIndicator() {
     let frame;
     const update = () => {
       frame = undefined;
-      const scrollRange = document.documentElement.scrollHeight - innerHeight;
-      setScrollProgress(scrollRange > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollRange)) : 0);
       if (!revealed.current) {
         const welcomeLine = document.querySelector("#welcome strong");
         if (welcomeLine && welcomeLine.getBoundingClientRect().bottom <= 0) {
@@ -98,7 +95,7 @@ export default function SectionIndicator() {
     <nav
       ref={rootRef}
       className={`${styles.root} ${open ? styles.open : ""}`}
-      style={{ "--line-count": sections.length, "--scroll-progress": scrollProgress }}
+      style={{ "--line-count": sections.length }}
       aria-label="Page sections"
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
@@ -153,7 +150,6 @@ export default function SectionIndicator() {
           setOpen(true);
         }}
       >
-        {/* Original section lines, retained for now.
         {sections.map((section, index) => (
           <span
             key={section.id}
@@ -162,7 +158,7 @@ export default function SectionIndicator() {
             aria-hidden="true"
           />
         ))}
-        */}
+        {/* MENU text, kept here for now.
         {Array.from("UNEM").map((letter, index) => (
           <span
             key={letter}
@@ -175,6 +171,7 @@ export default function SectionIndicator() {
             <span className={styles.menuGlyph}>{letter}</span>
           </span>
         ))}
+        */}
       </button>
 
       <div className={styles.panelWrapper}>
