@@ -6,6 +6,7 @@ import TWSShowcase from "./TWSShowcase";
 import HumanaShowcase from "./HumanaShowcase";
 import AnimatedProjectImage from "./AnimatedProjectImage";
 import ProjectTitle from "./ProjectTitle";
+import CaseStudyPreview from "./CaseStudyPreview";
 import { projects } from "./projectData";
 
 function ProjectCover({ cover }) {
@@ -30,7 +31,9 @@ export default function Projects() {
           {projects.filter((project) => !project.hidden).map((project) => (
             <article key={project.id} className={styles.project} data-scroll-stop>
               <div className={`${styles.cover} ${["tws", "humana"].includes(project.cover.kind) ? styles.tallCover : styles.rowCover}`}>
-                <ProjectCover cover={project.cover} />
+                <CaseStudyPreview cover={project.cover}>
+                  <ProjectCover cover={project.cover} />
+                </CaseStudyPreview>
               </div>
               <div className={styles.copy}>
                 <ProjectTitle title={project.displayTitle || project.title} href={project.caseStudyUrl} comingSoon={project.comingSoon} />

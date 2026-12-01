@@ -99,9 +99,17 @@ export default function MemorableMoments() {
         </div>
       )}
       <div className={original.controls} role="group" aria-label="Memorable moments navigation">
-        <button type="button" disabled={active === 0} onClick={() => moveBy(-1)} aria-label="Previous moment">&larr;</button>
+        <button type="button" disabled={active === 0} onClick={() => moveBy(-1)} aria-label="Previous moment">
+          <svg className={styles.navigationArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5m7-7-7 7 7 7" />
+          </svg>
+        </button>
         <span aria-live="polite">{active + 1} / {moments.length}</span>
-        <button type="button" disabled={active === last} onClick={() => moveBy(1)} aria-label="Next moment">&rarr;</button>
+        <button type="button" disabled={active === last} onClick={() => moveBy(1)} aria-label="Next moment">
+          <svg className={styles.navigationArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14m-7-7 7 7-7 7" />
+          </svg>
+        </button>
       </div>
     </section>
   );

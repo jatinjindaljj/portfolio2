@@ -157,6 +157,15 @@
     font-size: clamp(13px, 3.6vw, 17px);
   }
 
+  .experience {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .experience .icon {
+    align-self: center;
+  }
+
   .icon {
     width: clamp(60px, 20vw, 90px);
     height: auto;

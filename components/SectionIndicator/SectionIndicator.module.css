@@ -17,13 +17,27 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  width: 40px;
-  padding: 12px 8px;
+  width: 14px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0 8px 8px 0;
-  background: #fdfbf0;
+  background: transparent;
   cursor: pointer;
-  animation: scaleEnter 1250ms cubic-bezier(.22, .8, .3, 1) both;
+}
+
+.trigger::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  border-radius: 2px;
+  background: rgb(41 35 30 / .05);
+  transform: scaleY(var(--scroll-progress, 0));
+  transform-origin: top;
+  pointer-events: none;
 }
 
 .trigger:focus-visible {
@@ -50,6 +64,27 @@
 .activeTick {
   --tick-width: 18px;
   --tick-color: #292824;
+}
+
+.menuLetter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  color: #928d83;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  animation: letterEnter 1250ms cubic-bezier(.22, .8, .3, 1) both;
+  animation-delay: var(--line-delay, 0ms);
+}
+
+.menuGlyph {
+  display: block;
+  transform: rotate(-90deg);
 }
 
 .panelWrapper {
@@ -106,6 +141,11 @@
   background: #ffe17a;
 }
 
+@keyframes letterEnter {
+  from { opacity: 0; transform: translate3d(100vw, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 @keyframes lineEnter {
   0% {
     opacity: 0;
@@ -124,21 +164,8 @@
   }
 }
 
-@keyframes scaleEnter {
-  0% {
-    gap: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  100% {
-    gap: 14px;
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-}
-
 @media (max-width: 700px) {
-  .trigger { left: 0; width: 20px; padding-right: 0; padding-left: 6px; }
+  .trigger { left: 0; width: 14px; padding: 0; }
   .tick { --tick-width: 10px; }
   .activeTick { --tick-width: 14px; }
   .panelWrapper { left: 20px; padding-left: 16px; }
@@ -146,7 +173,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .root { animation: none; }
-  .tick { animation: none; }
+  .tick, .menuLetter { animation: none; }
   .trigger { animation: none; }
   .tick, .panelWrapper, .link { transition: none; }
 }

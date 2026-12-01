@@ -7,7 +7,6 @@ import styles from "./PortfolioProjects.module.css";
 
 const MOBILE_VIEW = "(max-width: 700px), (pointer: coarse) and (max-height: 700px)";
 const DESKTOP_AUTOPLAY_DELAY = 2000;
-const MOBILE_AUTOPLAY_DELAY = 3000;
 
 function PlayerIcon({ name }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -107,7 +106,7 @@ function ProjectMedia({ image, projectTitle, index }) {
     function updateAutoplay() {
       if (videoStartedRef.current) return;
       const inView = frameRatio >= 0.5 && buttonRatio >= 0.99;
-      if (!inView || document.hidden || getComputedStyle(frame).visibility !== "visible") {
+      if (mobile.matches || !inView || document.hidden || getComputedStyle(frame).visibility !== "visible") {
         clearTimeout(timer);
         timer = undefined;
         setCountdownDelay(0);
@@ -116,18 +115,22 @@ function ProjectMedia({ image, projectTitle, index }) {
       }
       if (timer !== undefined) return;
 
-      const delay = mobile.matches ? MOBILE_AUTOPLAY_DELAY : DESKTOP_AUTOPLAY_DELAY;
+      const delay = DESKTOP_AUTOPLAY_DELAY;
       setCountdownDelay(delay);
-      setMobileVideoLoading(mobile.matches);
       timer = window.setTimeout(() => {
         timer = undefined;
         if (videoStartedRef.current) return;
-        if (!document.hidden && getComputedStyle(frame).visibility === "visible") startVideo(true);
+        if (!mobile.matches && !document.hidden && getComputedStyle(frame).visibility === "visible") startVideo(true);
         else {
           setCountdownDelay(0);
           setMobileVideoLoading(false);
         }
       }, delay);
+    }
+
+    function handleViewportChange() {
+      if (mobile.matches && autoplayRef.current) closeVideo();
+      updateAutoplay();
     }
 
     const observer = new IntersectionObserver((entries) => {
@@ -143,10 +146,12 @@ function ProjectMedia({ image, projectTitle, index }) {
     observer.observe(frame);
     observer.observe(playButton);
     document.addEventListener("visibilitychange", updateAutoplay);
+    mobile.addEventListener("change", handleViewportChange);
     return () => {
       clearTimeout(timer);
       observer.disconnect();
       document.removeEventListener("visibilitychange", updateAutoplay);
+      mobile.removeEventListener("change", handleViewportChange);
     };
   }, [closeVideo, image.videoSrc, startVideo]);
 

@@ -340,7 +340,7 @@
     transform: rotate(var(--preview-angle, 0deg));
   }
   .collageImage[data-preview="1.png"] {
-    --preview-top: 23%; --preview-left: 15%; --preview-width: 70%; --preview-angle: -2deg; --preview-layer: 3;
+    --preview-top: 23%; --preview-left: 15%; --preview-width: 70%; --preview-angle: -2deg; --preview-layer: 5;
     aspect-ratio: 1.44;
   }
   .collageImage[data-preview="2.png"] { --preview-top: 6%; --preview-left: 3%; --preview-width: 59%; --preview-angle: -6deg; --preview-layer: 1; }
