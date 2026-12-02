@@ -18,6 +18,10 @@ export default function SectionIndicator() {
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState("introduction");
   const [open, setOpen] = useState(false);
+  const [hintRequest, setHintRequest] = useState(0);
+  const [hinting, setHinting] = useState(false);
+  const [entranceSettled, setEntranceSettled] = useState(false);
+  const handledHint = useRef(0);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const revealed = useRef(false);
@@ -32,6 +36,34 @@ export default function SectionIndicator() {
   useEffect(() => () => clearTimeout(closeTimerRef.current), []);
 
   useEffect(() => {
+    if (!visible) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const settleWithoutMotion = () => {
+      if (motion.matches) setEntranceSettled(true);
+    };
+    settleWithoutMotion();
+    motion.addEventListener("change", settleWithoutMotion);
+    return () => motion.removeEventListener("change", settleWithoutMotion);
+  }, [visible]);
+
+  useEffect(() => {
+    if (!entranceSettled) return;
+    // Start the hint only after the final line's original entrance has ended.
+    const timer = setTimeout(() => setHintRequest((value) => value || 1), 300);
+    return () => clearTimeout(timer);
+  }, [entranceSettled]);
+
+  useEffect(() => {
+    if (open) setHinting(false);
+    if (!entranceSettled || !hintRequest || handledHint.current === hintRequest) return;
+    handledHint.current = hintRequest;
+    if (open) return;
+    setHinting(true);
+    const timer = setTimeout(() => setHinting(false), 2400);
+    return () => clearTimeout(timer);
+  }, [hintRequest, open, entranceSettled]);
+
+  useEffect(() => {
     if (!open || !focusFirstLink.current) return;
     focusFirstLink.current = false;
     const timer = setTimeout(() => rootRef.current?.querySelector("a")?.focus(), 180);
@@ -40,6 +72,7 @@ export default function SectionIndicator() {
 
   useEffect(() => {
     let frame;
+    let bottomReached = false;
     const update = () => {
       frame = undefined;
       if (!revealed.current) {
@@ -57,8 +90,15 @@ export default function SectionIndicator() {
           next = section.id;
         }
       }
-      if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+      const bottomDistance = document.documentElement.scrollHeight - window.scrollY - innerHeight;
+      if (bottomDistance <= 2) {
         next = sections[sections.length - 1].id;
+        if (revealed.current && !bottomReached) {
+          bottomReached = true;
+          setHintRequest((value) => value + 1);
+        }
+      } else if (bottomDistance > 120) {
+        bottomReached = false;
       }
       setActiveId((current) => current === next ? current : next);
     };
@@ -130,7 +170,7 @@ export default function SectionIndicator() {
     >
       <button
         ref={triggerRef}
-        className={styles.trigger}
+        className={`${styles.trigger} ${hinting ? styles.hinting : ""}`}
         type="button"
         aria-label={`Section navigation: ${sections.find((section) => section.id === activeId)?.label}`}
         aria-controls="section-indicator-menu"
@@ -150,28 +190,22 @@ export default function SectionIndicator() {
           setOpen(true);
         }}
       >
+        <span className={`${styles.lines} ${entranceSettled ? styles.settledLines : ""}`} aria-hidden="true">
         {sections.map((section, index) => (
           <span
             key={section.id}
             className={`${styles.tick} ${section.id === activeId ? styles.activeTick : ""}`}
             style={{ "--line-delay": `${index * 40}ms` }}
+            onAnimationEnd={(event) => {
+              if (index === sections.length - 1 && event.animationName.includes("lineEnter")) {
+                setEntranceSettled(true);
+              }
+            }}
             aria-hidden="true"
           />
         ))}
-        {/* MENU text, kept here for now.
-        {Array.from("UNEM").map((letter, index) => (
-          <span
-            key={letter}
-            className={styles.menuLetter}
-            style={{
-              "--line-delay": `${index * 90}ms`,
-            }}
-            aria-hidden="true"
-          >
-            <span className={styles.menuGlyph}>{letter}</span>
-          </span>
-        ))}
-        */}
+        </span>
+        <span className={styles.menuLabel} aria-hidden="true">MENU</span>
       </button>
 
       <div className={styles.panelWrapper}>

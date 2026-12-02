@@ -32,6 +32,58 @@
   outline-offset: 2px;
 }
 
+.lines {
+  /* Keep the original ticks as flex items throughout their entrance. */
+  display: contents;
+  pointer-events: none;
+}
+
+.settledLines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: inherit;
+}
+
+.menuLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: translateX(-60px) rotate(180deg);
+  opacity: 0;
+  color: #292824;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  pointer-events: none;
+}
+
+.hinting .lines {
+  animation: tuckLines 2400ms linear both;
+}
+
+.hinting .menuLabel {
+  animation: peekMenu 2400ms linear both;
+}
+
+@keyframes tuckLines {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  12%, 76% { transform: translateX(-60px); opacity: 0; }
+  84% { transform: translateX(7px); opacity: 1; }
+  90% { transform: translateX(-3px); opacity: 1; }
+  95% { transform: translateX(2px); opacity: 1; }
+}
+
+@keyframes peekMenu {
+  0%, 12%, 78%, 100% { transform: translateX(-60px) rotate(180deg); opacity: 0; }
+  25% { transform: translateX(5px) rotate(180deg); opacity: 1; }
+  31% { transform: translateX(-2px) rotate(180deg); opacity: 1; }
+  37%, 64% { transform: translateX(0) rotate(180deg); opacity: 1; }
+}
+
 .tick {
   --tick-width: 12px;
   --tick-color: #d4d1c9;
@@ -51,27 +103,6 @@
 .activeTick {
   --tick-width: 18px;
   --tick-color: #292824;
-}
-
-.menuLetter {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 2px;
-  color: #928d83;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-  animation: letterEnter 1250ms cubic-bezier(.22, .8, .3, 1) both;
-  animation-delay: var(--line-delay, 0ms);
-}
-
-.menuGlyph {
-  display: block;
-  transform: rotate(-90deg);
 }
 
 .panelWrapper {
@@ -128,11 +159,6 @@
   background: #ffe17a;
 }
 
-@keyframes letterEnter {
-  from { opacity: 0; transform: translate3d(100vw, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
 @keyframes scaleEnter {
   0% { gap: 0; padding-top: 0; padding-bottom: 0; }
   100% { gap: 14px; padding-top: 12px; padding-bottom: 12px; }
@@ -165,6 +191,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .root { animation: none; }
-  .tick, .menuLetter, .trigger { animation: none; }
+  .tick, .trigger { animation: none; }
+  .trigger { padding-block: 12px; }
+  .hinting .lines { animation: none; opacity: 0; }
+  .hinting .menuLabel { animation: none; transform: rotate(180deg); opacity: 1; }
   .tick, .panelWrapper, .link { transition: none; }
 }
