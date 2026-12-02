@@ -68,7 +68,7 @@ function ProjectMedia({ image, projectTitle, index }) {
     setCountdownDelay(0);
     videoStartedRef.current = true;
     autoplayRef.current = automatic;
-    if (!automatic) setMobileVideoLoading(false);
+    setMobileVideoLoading(!automatic && window.matchMedia(MOBILE_VIEW).matches);
     setVideoMuted(automatic);
     setVideoProgress(0);
     setVideoError(false);

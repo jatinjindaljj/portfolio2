@@ -8,10 +8,10 @@ import original from "../MemorableMoments/MemorableMoments.module.css";
 import styles from "./MemorableMoments2.module.css";
 
 const captions = {
-  "/moments/MM_1.png": ["User testing", "Design in the field", "Putting equipment in users’ hands and watching how they use it."],
-  "/moments/MM_2.png": ["Team travels", "A few days in Agra", "Exploring the city together and celebrating a few wins."],
-  "/moments/MM_3.png": ["Celebrations", "The colours of Holi", "A day for good food, bright colours and catching up."],
-  "/moments/MM_4.png": ["Field visit", "On the water in Gujarat", "Learning how the Navy plans to use drones."],
+  "/moments/desktop/MM_1.png": ["User testing", "Design in the field", "Putting equipment in users’ hands and watching how they use it."],
+  "/moments/desktop/MM_2.png": ["Team travels", "A few days in Agra", "Exploring the city together and celebrating a few wins."],
+  "/moments/desktop/MM_3.png": ["Celebrations", "The colours of Holi", "A day for good food, bright colours and catching up."],
+  "/moments/desktop/MM_4.png": ["Field visit", "On the water in Gujarat", "Learning how the Navy plans to use drones."],
 };
 
 export default function MemorableMoments() {
@@ -75,7 +75,7 @@ export default function MemorableMoments() {
         }}
         onClick={() => { if (showArrow) moveBy(direction); }}
       >
-        {moments.map(({ image, mainHeading, alt }) => {
+        {moments.map(({ image, mobileImage, mainHeading, alt }) => {
           const [category, title, caption] = captions[image] ?? ["Memories", mainHeading, ""];
           return (
             <div key={image} className={styles.entry}>
@@ -84,7 +84,10 @@ export default function MemorableMoments() {
                 <h3>{title}</h3>
                 <p>{caption}</p>
                 <div className={styles.print}>
-                  <Image unoptimized src={image} width={1952} height={1062} alt={alt} />
+                  <picture>
+                    <source media="(max-width: 700px)" srcSet={mobileImage || image} />
+                    <Image unoptimized src={image} width={1952} height={1062} alt={alt} />
+                  </picture>
                 </div>
               </article>
             </div>

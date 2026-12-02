@@ -1,21 +1,25 @@
 [
   {
-    "image": "/moments/MM_1.png",
+    "image": "/moments/desktop/MM_1.png",
+    "mobileImage": "/moments/mobile/MM_1.png",
     "mainHeading": "Doing User Testing (The Most Important and Fun Part of My Job)",
     "alt": "Collage of user testing sessions and field equipment"
   },
   {
-    "image": "/moments/MM_2.png",
+    "image": "/moments/desktop/MM_2.png",
+    "mobileImage": "/moments/mobile/MM_2.png",
     "mainHeading": "Explored Agra, Partied Hard & Celebrated Some Wins",
     "alt": "Collage of team moments outdoors and at events"
   },
   {
-    "image": "/moments/MM_3.png",
+    "image": "/moments/desktop/MM_3.png",
+    "mobileImage": "/moments/mobile/MM_3.png",
     "mainHeading": "Played Holi, Enjoyed Good Food & Had Lots of Fun",
     "alt": "Collage of team celebrations and gatherings"
   },
   {
-    "image": "/moments/MM_4.png",
+    "image": "/moments/desktop/MM_4.png",
+    "mobileImage": "/moments/mobile/MM_4.png",
     "mainHeading": "Trip to Gujarat — Understanding the Navy’s Requirements and How It Plans to Use Drones",
     "alt": "Collage of work and travel moments on a boat"
   }
