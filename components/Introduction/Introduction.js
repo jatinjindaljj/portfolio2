@@ -1,7 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Introduction.module.css";
+
+const portfolioWord = "Portfolio";
 
 function IntroPhrase({ children, icon }) {
   return (
@@ -42,7 +45,26 @@ export default function Introduction() {
 
     const introObserver = new IntersectionObserver(reveal, { threshold: 0.3 });
     if (panels.current[0]) introObserver.observe(panels.current[0]);
-    if (welcomeLine.current) introObserver.observe(welcomeLine.current);
+
+    const welcomeHeading = welcomeLine.current;
+    let welcomeObserver;
+    let welcomeRevealed = false;
+    const observeWelcome = () => {
+      if (!welcomeHeading || welcomeRevealed) return;
+      welcomeObserver?.disconnect();
+      const bottomInset = window.innerHeight * 0.2;
+
+      welcomeObserver = new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        welcomeRevealed = true;
+        reveal(entries);
+        observer.disconnect();
+      }, { rootMargin: `0px 0px -${bottomInset}px 0px` });
+
+      welcomeObserver.observe(welcomeHeading);
+    };
+    observeWelcome();
+    window.addEventListener("resize", observeWelcome);
 
     const centerObserver = new IntersectionObserver(
       (entries) => {
@@ -54,6 +76,8 @@ export default function Introduction() {
 
     return () => {
       introObserver.disconnect();
+      welcomeObserver?.disconnect();
+      window.removeEventListener("resize", observeWelcome);
       centerObserver.disconnect();
     };
   }, []);
@@ -81,7 +105,22 @@ export default function Introduction() {
               ) : beat.id === "welcome" ? (
                 <>
                   <span className={styles.welcomePart}>Welcome to my</span>{" "}
-                  <span className={`${styles.welcomePart} ${styles.portfolioBold}`}>Portfolio</span>
+                  <span className={styles.screenReaderText}>{portfolioWord}</span>
+                  <span className={styles.portfolioBold} style={{ "--character-count": portfolioWord.length }} aria-hidden="true">
+                    {Array.from(portfolioWord, (character, index) => (
+                      <span
+                        className={`${styles.portfolioCharacter} ${index === 1 ? styles.portfolioLetter : ""}`}
+                        key={index}
+                        style={{ "--character-index": index }}
+                      >
+                        {index === 1 ? (
+                          <span className={styles.portfolioFace}>
+                            <Image src="/branding/jatinsmarty.png" alt="" width={361} height={306} />
+                          </span>
+                        ) : character}
+                      </span>
+                    ))}
+                  </span>
                 </>
               ) : beat.emphasis}
             </strong>

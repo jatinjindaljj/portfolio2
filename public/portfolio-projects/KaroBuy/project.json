@@ -1,0 +1,78 @@
+{
+  "id": "karobuy",
+  "title": "KaroBuy",
+  "cover": "/portfolio-projects/KaroBuy/1.png",
+  "media": [
+    {
+      "type": "image",
+      "src": "/portfolio-projects/KaroBuy/1.png",
+      "alt": "KaroBuy seller query card with product details and accept and decline controls",
+      "heading": "Query Acceptance Card",
+      "designGoal": "Sellers need enough information to decide whether they can fulfil a request. I designed a card that brings the product, quantity, price, and delivery pincode together with the controls to accept or decline the query.",
+      "designPrinciples": [
+        {
+          "title": "Put the decision details together.",
+          "text": "Grouped the product image, name, quantity, and price in one row, with the request time and delivery pincode above it for context."
+        },
+        {
+          "title": "Make the two actions easy to distinguish.",
+          "text": "Used large tap targets with a green checkmark and a red cross so sellers can tell the actions apart by both shape and colour."
+        },
+        {
+          "title": "Show the status on the card.",
+          "text": "Added a labelled “Pending” pill so sellers can tell which queries are still awaiting a decision while scanning the list."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/KaroBuy/2.png",
+      "alt": "Four KaroBuy product card states from starting a seller search to finding a match or retrying",
+      "heading": "Product Card",
+      "designGoal": "Finding a seller can take time, and a search may come back without a match. I designed four states for the same product card so buyers can follow the search and see what they can do at each step.",
+      "designPrinciples": [
+        {
+          "title": "Start with the product details.",
+          "text": "Placed the quantity controls near the product and price so buyers can review what they’re requesting before selecting “Find.”"
+        },
+        {
+          "title": "Make the search visible.",
+          "text": "Used a map illustration and a “Finding seller” label to show that the search is in progress."
+        },
+        {
+          "title": "Make a successful match actionable.",
+          "text": "Displayed the seller’s name alongside call and location controls, with a prominent delivery action when a seller is found."
+        },
+        {
+          "title": "Give buyers a clear way to retry.",
+          "text": "Paired “Seller not found” with a “Find again” button and kept the quantity controls available so buyers can review the request before retrying."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/KaroBuy/3.png",
+      "alt": "KaroBuy cart and order summary showing delivery details, pricing, and payment options",
+      "heading": "Checkout and Order Summary Page",
+      "designGoal": "Buyers need to confirm where the order is going and what they’ll pay before completing the purchase. I designed the cart and order summary as two steps, with product review in the cart and delivery, pricing, and payment details on the final screen.",
+      "designPrinciples": [
+        {
+          "title": "Keep the delivery address in view.",
+          "text": "Showed the selected address at the top of the cart and provided a “Change” action in the order summary so buyers can correct it before paying."
+        },
+        {
+          "title": "Set expectations before checkout.",
+          "text": "Placed the item count and current total beside the checkout button so buyers can review both before moving to the next step."
+        },
+        {
+          "title": "Make the final amount easy to check.",
+          "text": "Listed the delivery charge separately, highlighted the grand total, and grouped the coupon field with the pricing details."
+        },
+        {
+          "title": "Keep payment selection close to confirmation.",
+          "text": "Placed the payment method next to “Pay now” so buyers can confirm how they’ll pay before completing the order."
+        }
+      ]
+    }
+  ]
+}

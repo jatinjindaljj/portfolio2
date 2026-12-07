@@ -7,6 +7,14 @@ import styles from "./PortfolioProjects.module.css";
 
 const MOBILE_VIEW = "(max-width: 700px), (pointer: coarse) and (max-height: 700px)";
 const DESKTOP_AUTOPLAY_DELAY = 2000;
+const projectFilterOptions = [
+  { value: "all", label: "ALL" },
+  ...projectItems.map(({ id, title }) => ({
+    value: id,
+    label: id === "fleetrf-gcs" ? "FleetRF" : title,
+    menuLabel: id === "tws" ? "TWS (Third wave service)" : undefined,
+  })),
+];
 
 function PlayerIcon({ name }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -373,7 +381,7 @@ export default function PortfolioProjects({ thumbnails = [] }) {
   const [projectFilter, setProjectFilter] = useState("all");
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [filterCollapsed, setFilterCollapsed] = useState(false);
-  const filterLabel = projectFilter === "all" ? "ALL" : projectFilter === "fleetrf-gcs" ? "FleetRF" : "TWS";
+  const filterLabel = projectFilterOptions.find((option) => option.value === projectFilter)?.label ?? "ALL";
   const visibleProjects = projectItems.filter((project) => projectFilter === "all" || project.id === projectFilter);
 
   useEffect(() => {
@@ -495,11 +503,7 @@ export default function PortfolioProjects({ thumbnails = [] }) {
           {projectMenuOpen && (
             <div id="project-filter-menu" className={styles.projectMenu} role="group" aria-label="Projects">
               <p className={styles.projectMenuTitle}>Projects</p>
-              {[
-                { value: "all", label: "ALL" },
-                { value: "fleetrf-gcs", label: "FleetRF" },
-                { value: "tws", label: "TWS (Third wave service)" },
-              ].map((option) => (
+              {projectFilterOptions.map((option) => (
                 <button
                   key={option.value}
                   className={styles.projectMenuOption}
@@ -508,7 +512,7 @@ export default function PortfolioProjects({ thumbnails = [] }) {
                   onClick={() => changeProjectFilter(option.value)}
                 >
                   <span className={styles.projectMenuCheck} aria-hidden="true">{projectFilter === option.value ? "\u2713" : ""}</span>
-                  <span>{option.label}</span>
+                  <span>{option.menuLabel ?? option.label}</span>
                 </button>
               ))}
             </div>

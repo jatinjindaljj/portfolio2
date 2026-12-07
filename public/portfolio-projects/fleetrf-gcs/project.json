@@ -7,43 +7,46 @@
       "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/1.png",
       "alt": "FleetRF drone status cards showing default, expanded, armed, and rapid-descent states",
-      "heading": "Designing the mission card",
-      "text": "The drone mission card gives operators an immediate, reliable view of each drone’s status—helping them spot safety risks quickly and review detailed telemetry only when it matters.",
+      "heading": "Mission Card",
+      "designGoal": "Operators need to scan several aircraft during a flight and spot changes that need attention. I designed the mission card with a compact view for routine checks and an expanded view for closer inspection.",
       "designPrinciples": [
         {
-          "title": "Make armed status unmistakable.",
-          "text": "A drone on the ground with its propellers spinning is dangerous, but the blades can become difficult to see from around 20 metres away. The interface should clearly show whether the drone is armed, even when visual cues are unreliable."
+          "title": "Keep essential readings in the same place.",
+          "text": "Grouped battery, speed, height above ground, and distance from home in a consistent row so operators can compare readings across cards."
         },
         {
-          "title": "Bring attention to rapid descents.",
-          "text": "A fast descent can increase the risk of a crash and may require the operator to respond quickly. Make descent speed easy to notice so users know when to pay closer attention."
+          "title": "Show armed status on the card.",
+          "text": "Placed the armed-state indicator near the mission status so operators can check it from the interface when the propellers are hard to see."
         },
         {
-          "title": "Keep signal details available without adding clutter.",
-          "text": "Signal strength is especially important during long-range flights, but less critical nearby. Displaying every signal metric all the time would make each card taller and reduce how many drones users can see at once. A chevron expands the card on demand, keeping the default view compact while making detailed signal parameters easy to access."
+          "title": "Make rapid descent easy to spot.",
+          "text": "Gave rapid descent a red banner with a written warning and the descent rate, so operators can see what changed before scanning the other readings."
+        },
+        {
+          "title": "Keep diagnostic details available on demand.",
+          "text": "Put GPS readings and flight logs in the expanded view to keep the default cards short enough to scan together."
         }
       ],
-      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/1.mp4",
-      "designPrinciplesHeading": "Design goals"
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/1.mp4"
     },
     {
       "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/2.png",
       "alt": "FleetRF quick-action toolbar matched to the selected drone’s purple map marker",
-      "heading": "Quick action tool bar",
-      "designGoal": "The quick-action toolbar lets operators issue essential commands—Arm, Return to Launch (RTL), Hold, and Land—quickly and confidently.",
+      "heading": "Quick Action Toolbar",
+      "designGoal": "When several aircraft are visible on the map, operators need to know which one a command will affect. I designed a toolbar that shows the selected aircraft and keeps its flight controls in the map view.",
       "designPrinciples": [
         {
-          "title": "Make actions clear and easy to use.",
-          "text": "Support both touch and mouse input. On touch, enlarge the selected icon and reveal its label when the symbol may be unclear, helping operators understand the command before acting."
+          "title": "Tie the toolbar to the selected aircraft.",
+          "text": "Displayed the drone name and system ID above the controls and matched the buttons to its map marker colour, giving operators two ways to confirm the target."
         },
         {
-          "title": "Add a pause before high-impact commands.",
-          "text": "Accidental RTL or Land commands can create serious risk. A circular progress indicator adds a brief confirmation window before the command is sent."
+          "title": "Clarify icons on touch screens.",
+          "text": "Enlarged the selected control and revealed its label on touch so operators can read the command before committing to it."
         },
         {
-          "title": "Make the target drone unmistakable.",
-          "text": "When operators manage multiple drones, it should be easy to see which aircraft a command applies to. Match the toolbar’s background color to the drone’s color to reinforce that association and reduce the chance of acting on the wrong aircraft."
+          "title": "Give consequential commands a confirmation step.",
+          "text": "Used a circular progress indicator for Return to Launch and Land to make the confirmation window visible before the command is sent."
         }
       ],
       "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/2.mp4"
@@ -52,52 +55,50 @@
       "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/3.png",
       "alt": "FleetRF swarm creation interface with drone selection, leader controls, formation choices, and swarm colors",
-      "heading": "Swarm creation component",
-      "designGoal": "The swarm creation component gives operators a clear, guided way to configure a drone swarm—choosing which drones participate, assigning a leader, defining the formation, and setting each drone’s color.",
+      "heading": "Swarm Setup",
+      "designGoal": "Setting up a drone group involves choosing which aircraft participate and reviewing how they’ll be arranged. I split the interface into a selection list and a formation panel so operators can review both before confirming.",
       "designPrinciples": [
         {
-          "title": "Build the swarm.",
-          "text": "Let operators select the drones they want to include."
+          "title": "Make group membership visible.",
+          "text": "Put checkboxes next to each aircraft name and system ID so operators can verify which aircraft are included by scanning the list."
         },
         {
-          "title": "Establish clear leadership.",
-          "text": "Allow one selected drone to be designated as the swarm leader."
+          "title": "Give leader selection its own control.",
+          "text": "Placed the leader control beside each aircraft to distinguish who leads the group from who is included in it."
         },
         {
-          "title": "Define how the swarm moves.",
-          "text": "Make it easy to choose the swarm’s formation."
+          "title": "Show formation shapes visually.",
+          "text": "Paired pattern names with dot previews and highlighted the selected tile so operators can compare layouts by shape."
         },
         {
-          "title": "Make swarm easy to distinguish.",
-          "text": "Let operators assign a color to the swarm."
+          "title": "Make groups easy to distinguish.",
+          "text": "Provided preset swatches and a custom colour option so operators can assign the group a distinct visual identifier."
         }
       ],
-      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/3.mp4",
-      "designGoalHeading": "Purpose",
-      "designPrinciplesHeading": "Design goals"
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/3.mp4"
     },
     {
       "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/4.png",
       "alt": "FleetRF map with a green drone route, numbered waypoints, insertion controls, and distance labels",
-      "heading": "Path draw for mission planning",
-      "designGoal": "Make mission paths easy to plan, understand, and adjust—while keeping each drone’s route and return path clear.",
+      "heading": "Mission Route Planning",
+      "designGoal": "Operators need to understand a planned route in the context of the terrain and nearby structures. I designed a map editor that shows waypoint order, distances, and edit controls directly on the route.",
       "designPrinciples": [
         {
-          "title": "Show route distance at a glance.",
-          "text": "Display the total path distance and the distances between intermediate points so operators can assess the mission as they plan."
+          "title": "Show both segment and total distance.",
+          "text": "Placed distance labels along the route and a total at the end so operators can compare individual legs with the full path."
         },
         {
-          "title": "Make route editing intuitive.",
-          "text": "Let operators reshape a path by dragging its midpoint to create or adjust a bend."
+          "title": "Put editing controls on the route.",
+          "text": "Placed insertion handles between numbered waypoints so operators can see where to add or adjust a bend."
         },
         {
-          "title": "Keep route creation tied to the right drone.",
-          "text": "Let operators select a drone, then draw its path, making it clear which aircraft the route belongs to."
+          "title": "Make route ownership visible.",
+          "text": "Tied route drawing to the selected aircraft and matched the line colour to its marker so operators can tell which aircraft the route belongs to."
         },
         {
-          "title": "Provide a dedicated return-path action.",
-          "text": "Offer a separate button to create a path back to the drone’s location. Avoid using the drone itself as the control, since clicking it could be confusing or interfere with other interactions."
+          "title": "Give the return path a dedicated action.",
+          "text": "Separated return-path creation from aircraft selection so operators can find the return action without confusing it with map selection."
         }
       ],
       "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/4.mp4"
@@ -105,7 +106,73 @@
     {
       "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/5.png",
-      "alt": "FleetRF 10000 mAh battery label artwork beside photographs of the labels applied to battery packs"
+      "alt": "FleetRF 10000 mAh battery label artwork beside photographs of the labels applied to battery packs",
+      "heading": "Battery Sticker",
+      "designGoal": "Battery packs need to be easy to identify when several are stored together. I designed a label that puts capacity first and groups the technical specifications below it, so users can recognise the pack and check its ratings in one place.",
+      "designPrinciples": [
+        {
+          "title": "Make battery capacity the first thing users see.",
+          "text": "Set the 10,000 mAh capacity in large, high-contrast type so it stays legible when users scan a group of packs."
+        },
+        {
+          "title": "Group the key ratings.",
+          "text": "Placed voltage, cell configuration, and discharge rating together beneath the capacity so users can check them in a single pass."
+        },
+        {
+          "title": "Give detailed specifications a dedicated space.",
+          "text": "Used the lower section for model and cell information, giving users a predictable place to look when they need more detail."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/6.png",
+      "alt": "FleetRF flight display with telemetry, a compass warning, a mini-map, and camera controls",
+      "heading": "HUD(HEAD-up-display)",
+      "designGoal": "Operators need to monitor the aircraft while keeping the camera view in focus. I arranged flight readings and camera controls around the edges of the display, leaving the centre clear for the view and its aiming marker.",
+      "designPrinciples": [
+        {
+          "title": "Give flight readings a predictable place.",
+          "text": "Placed speed on the left, altitude on the right, and heading across the top so operators can return to the same locations when scanning the display."
+        },
+        {
+          "title": "Make warnings specific.",
+          "text": "Paired the warning icon and colour with a message that identifies compass variance, so operators can see which system needs attention."
+        },
+        {
+          "title": "Keep map context within reach.",
+          "text": "Placed a small map with aircraft and home markers in the upper corner so operators can check their position while keeping the centre of the display clear."
+        },
+        {
+          "title": "Group controls by task.",
+          "text": "Separated exposure settings, camera movement, and recording controls so operators can find the right adjustment without searching through a single dense panel."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/7.png",
+      "alt": "FleetRF date and time card beside a settings card with advanced capture options",
+      "heading": "Mission Scheduling and Settings",
+      "designGoal": "Mission setup involves deciding when a flight should happen and how imagery should be captured. I designed separate cards for scheduling and capture settings so operators can review one set of decisions at a time.",
+      "designPrinciples": [
+        {
+          "title": "Make start options easy to compare.",
+          "text": "Presented an immediate start, a specific date and time, and a time window together so operators can see the available scheduling choices before selecting one."
+        },
+        {
+          "title": "Make recurring schedules easy to review.",
+          "text": "Grouped the repeat interval, selected weekdays, and end condition so operators can check the full recurrence pattern in one place."
+        },
+        {
+          "title": "Give primary capture settings a clear place.",
+          "text": "Put hatch angle, ground sampling distance, and sensor selection at the top of the settings card so operators can find the main capture choices quickly."
+        },
+        {
+          "title": "Keep advanced adjustments together.",
+          "text": "Grouped overlap, capture mode, and margin under Advanced settings so operators know where to look when they need finer control."
+        }
+      ]
     }
   ]
 }

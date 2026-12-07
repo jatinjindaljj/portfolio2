@@ -7,11 +7,179 @@
       "type": "image",
       "src": "/portfolio-projects/tws/1.png",
       "alt": "TWS electronic device status interface",
-      "heading": "Device status",
-      "text": "An electronic device status experience that makes live readings easier to scan and critical decisions faster."
+      "heading": "Device Status Monitoring Card",
+      "designGoal": "Presenting multiple layers of information without overcrowding the interface. I designed a carousel-based monitoring card that allows users to switch between power consumption, operational timestamps, and electrical parameters within the same component.",
+      "designPrinciples": [
+        {
+          "title": "Organise information by context.",
+          "text": "Divided the information into three dedicated views, allowing users to focus on specific electrical parameters instead of processing everything at once."
+        },
+        {
+          "title": "Enable quick status recognition.",
+          "text": "Used colour-coded gauges to help users identify normal and overloaded feeders without having to interpret individual numerical values."
+        },
+        {
+          "title": "Give users control over information flow.",
+          "text": "I incorporated playback controls and navigation arrows, allowing users to pause the carousel or manually switch between different information views."
+        },
+        {
+          "title": "Leverage familiar colour conventions.",
+          "text": "Represented the three electrical phases using their respective red, yellow, and blue colours, making it easier for users to associate readings with the corresponding phase."
+        },
+        {
+          "title": "Maintain visual consistency.",
+          "text": "Retained the feeder identity and favourite option across all three views, helping users stay connected to the same equipment while exploring different parameters."
+        }
+      ]
     },
-    { "type": "image", "src": "/portfolio-projects/tws/2.png", "alt": "TWS device interface detail" },
-    { "type": "image", "src": "/portfolio-projects/tws/3.png", "alt": "TWS device interface overview" },
-    { "type": "image", "src": "/portfolio-projects/tws/4.png", "alt": "TWS device interface detail" }
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/2.png",
+      "alt": "TWS device interface detail",
+      "heading": "Monitoring Card Iterations",
+      "designGoal": "Evolving the monitoring card through multiple iterations to improve clarity, information density, and real-time usability. I explored different layouts and visual structures to identify a version that allows users to quickly understand feeder status, connection state, threshold usage, and supporting electrical details within a compact card.",
+      "designPrinciples": [
+        {
+          "title": "Design through progressive refinement.",
+          "text": "Explored multiple iterations to test how much information could be presented clearly within a limited space, gradually moving from a simpler summary card to a more detailed and usable monitoring component."
+        },
+        {
+          "title": "Improve information hierarchy over time.",
+          "text": "Each iteration helped refine the placement of key data such as live consumption, threshold values, feeder status, and connection information, making the most critical details easier for users to notice first."
+        },
+        {
+          "title": "Balance density with readability.",
+          "text": "The card was designed in a way that allows more operational data to be included without overwhelming users, using grouping, spacing, and structured sections to keep the interface scannable."
+        },
+        {
+          "title": "Make system status easier to interpret.",
+          "text": "Introduced clearer visual cues such as colour-coded indicators, feeder icons, and status labels, helping users recognise normal, warning, and overloaded conditions more efficiently."
+        },
+        {
+          "title": "Move toward a more complete operational view.",
+          "text": "The later iterations were designed to give users a richer understanding of the equipment by combining summary metrics with feeder-level details, allowing faster monitoring and decision-making."
+        },
+        {
+          "title": "Retain consistency while expanding functionality.",
+          "text": "Although the component became more detailed across iterations, the design direction remained consistent so users could adapt to the improved version without relearning the interface."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/3.png",
+      "alt": "TWS device interface overview",
+      "heading": "Iconography and Status Indicators",
+      "designGoal": "Making equipment health and connection status easier to interpret at a glance. I designed a consistent visual language using icons, colour-coded meters, and status indicators that allows users to identify electrical conditions without relying solely on numerical readings.",
+      "designPrinciples": [
+        {
+          "title": "Enable quick status recognition.",
+          "text": "Used distinct colours and symbols to represent normal, critical, overloaded, and disconnected states, allowing users to quickly identify equipment that requires attention."
+        },
+        {
+          "title": "Communicate the severity of a condition.",
+          "text": "I designed multiple meter states to differentiate between normal consumption, approaching thresholds, recent overloads, and active overloads."
+        },
+        {
+          "title": "Reduce dependency on colour alone.",
+          "text": "Combined colours with distinct icon shapes and meter positions, making different operational states easier to distinguish."
+        },
+        {
+          "title": "Provide visibility of connection status.",
+          "text": "Introduced dedicated icons for unmapped, connecting, connected, and disconnected sockets, helping users understand the availability of equipment data."
+        },
+        {
+          "title": "Maintain consistency across the application.",
+          "text": "Established a common set of icons, colours, and usage guidelines to ensure that similar conditions are represented consistently throughout the interface."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/4.png",
+      "alt": "TWS device interface detail",
+      "heading": "Add Node Interface",
+      "designGoal": "Simplifying the process of mapping wires to their respective devices. I designed a QR-based configuration flow that enables users to establish connections between electrical components with minimal manual input while providing visual feedback throughout the process.",
+      "designPrinciples": [
+        {
+          "title": "Reduce manual effort.",
+          "text": "Incorporated QR code scanning for both wires and destination devices, allowing users to retrieve equipment information without entering technical details manually."
+        },
+        {
+          "title": "Provide continuous visual feedback.",
+          "text": "Used distinct background colours, icons, and status messages to help users understand whether a component is awaiting a scan, fetching information, or successfully identified."
+        },
+        {
+          "title": "Allow flexibility in configuration.",
+          "text": "I included a manual destination entry option, enabling users to continue the process even when a QR code is unavailable."
+        },
+        {
+          "title": "Make error recovery easier.",
+          "text": "Provided individual reset options, allowing users to correct an incorrect scan without restarting the entire configuration process."
+        },
+        {
+          "title": "Support visual documentation.",
+          "text": "Integrated image capture directly into the configuration flow, enabling users to maintain photographic records of physical installations."
+        },
+        {
+          "title": "Optimise repetitive workflows.",
+          "text": "Introduced a “Save & add new” action to reduce unnecessary navigation steps when users need to configure multiple electrical nodes consecutively."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/5.png",
+      "alt": "Annotated TWS breadcrumb navigation showing the selected node and its parent levels",
+      "heading": "Breadcrumb Navigation",
+      "designGoal": "Making it easier to stay oriented while navigating a hierarchy of electrical equipment. I designed a breadcrumb trail above the monitoring cards so users can see which node they’re viewing and how it relates to the levels above it.",
+      "designPrinciples": [
+        {
+          "title": "Show the path through the hierarchy.",
+          "text": "Used chevrons to separate each level, making the relationship between parent and child nodes easier to follow."
+        },
+        {
+          "title": "Highlight the selected node.",
+          "text": "Used bold, dark text for the current node and muted text for earlier levels, so users can identify their location while keeping the wider path visible."
+        },
+        {
+          "title": "Make earlier levels easy to return to.",
+          "text": "Designed the earlier breadcrumbs as shortcuts so users can revisit a parent level without retracing each step."
+        },
+        {
+          "title": "Keep navigation close to the readings.",
+          "text": "Placed the breadcrumb trail directly above the monitoring cards so users can check which part of the installation they’re viewing as they scan feeder readings."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/tws/6.png",
+      "alt": "Annotated TWS feeder monitoring card showing an overload warning and individual output gauges",
+      "heading": "Feeder Load Monitoring Card",
+      "designGoal": "Making it easier to spot an overload and see which output feeder needs attention. I designed the card to show the input feeder’s overall load alongside individual output readings, giving users both levels of detail in one view.",
+      "designPrinciples": [
+        {
+          "title": "Make load readable at a glance.",
+          "text": "Paired a familiar needle gauge with a colour scale and an explicit “Overloaded” label, giving users several ways to recognise the feeder’s status."
+        },
+        {
+          "title": "Put usage in context.",
+          "text": "Displayed current usage and allocated capacity side by side, so users can compare the two values directly."
+        },
+        {
+          "title": "Make individual outputs easy to compare.",
+          "text": "Gave each output feeder its own gauge and kW reading. The repeated layout helps users scan the group and spot a feeder that needs a closer look."
+        },
+        {
+          "title": "Make key devices easy to revisit.",
+          "text": "Added a favourite control near the device ID, allowing users to mark equipment they monitor frequently for quick access later."
+        },
+        {
+          "title": "Show when more readings are available.",
+          "text": "Used page indicators to show that the card contains multiple views and indicate which one is currently displayed."
+        }
+      ]
+    }
   ]
 }

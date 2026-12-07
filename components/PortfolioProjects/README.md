@@ -57,4 +57,4 @@ For structured descriptions, add a `designGoal` string and a `designPrinciples` 
 }
 ```
 
-FleetRF GCS uses images 1–5. Videos 1–4 accompany their matching images, including the swarm creation component in image 3. Image 5 has no heading or description pending supplied content, and has no accompanying video.
+FleetRF GCS uses images 1–7. Videos 1–4 accompany their matching images, including the swarm creation component in image 3.

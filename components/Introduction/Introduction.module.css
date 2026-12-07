@@ -54,8 +54,7 @@
   transition: opacity 1.35s ease, transform 1.35s cubic-bezier(.22, 1, .36, 1), filter 1.35s ease;
 }
 
-.line:nth-child(2),
-.welcomePart:nth-child(2) {
+.line:nth-child(2) {
   transition-delay: 180ms;
 }
 
@@ -79,6 +78,10 @@
 .beat:first-child .emphasis,
 .beat[data-beat="purpose"] .emphasis,
 .portfolioBold {
+  --reveal-start: 240ms;
+  --character-step: 90ms;
+  --character-duration: 520ms;
+  display: block;
   font-style: italic;
 }
 
@@ -152,8 +155,98 @@
 .welcome {
   font-weight: 100;
 }
-.welcomePart { display: inline-block; }
-.portfolioBold { font-weight: 700; }
+.welcomePart { display: block; }
+
+.portfolioBold {
+  margin-top: .06em;
+  font-size: clamp(52px, 8.5vw, 120px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.screenReaderText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.portfolioCharacter { display: inline-block; }
+
+.portfolioLetter {
+  position: relative;
+  z-index: 1;
+  width: .59em;
+  height: 1em;
+  vertical-align: bottom;
+}
+
+.portfolioFace {
+  --portrait-size: .67em;
+  position: absolute;
+  left: calc(50% + .1em);
+  bottom: .14em;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  margin-left: calc(var(--portrait-size) / -2);
+  overflow: clip;
+  border-radius: 50%;
+  background: #f0e1c0;
+  box-shadow:
+    0 0 0 1px rgb(66 45 18 / .1),
+    0 .075em .13em -.035em rgb(48 34 16 / .3);
+  pointer-events: none;
+}
+
+.portfolioFace img {
+  position: absolute;
+  top: .012em;
+  left: 50%;
+  width: 145%;
+  max-width: none;
+  height: auto;
+  transform: translateX(-43%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolioCharacter { opacity: 0; }
+
+  .visible .portfolioCharacter {
+    animation: characterReveal var(--character-duration) cubic-bezier(.2, .8, .3, 1) both;
+    animation-delay: calc(var(--reveal-start) + var(--character-index) * var(--character-step));
+  }
+
+  .visible .portfolioFace {
+    animation: portraitBounce 640ms ease-in-out;
+    animation-delay: calc(var(--reveal-start) + (var(--character-count) - 1) * var(--character-step) + var(--character-duration));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolioFace {
+    transition: scale 260ms cubic-bezier(.2, .8, .3, 1);
+  }
+
+  .portfolioLetter:hover .portfolioFace {
+    scale: 1.36;
+  }
+}
+
+@keyframes characterReveal {
+  0% { opacity: 0; transform: translateY(.2em) scale(.92); }
+  65% { opacity: 1; transform: translateY(-.025em) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes portraitBounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.24); }
+  76% { transform: scale(.96); }
+}
 
 @media (max-width: 700px) {
   .beat {
@@ -176,6 +269,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .visible .nameGlitch { animation: none; }
+
   .line:not(.welcome),
   .welcomePart,
   .phrase {
