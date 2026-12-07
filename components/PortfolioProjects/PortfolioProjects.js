@@ -6,7 +6,6 @@ import { projectItems } from "./projectItems";
 import styles from "./PortfolioProjects.module.css";
 
 const MOBILE_VIEW = "(max-width: 700px), (pointer: coarse) and (max-height: 700px)";
-const DESKTOP_AUTOPLAY_DELAY = 2000;
 const projectFilterOptions = [
   { value: "all", label: "ALL" },
   ...projectItems.map(({ id, title }) => ({
@@ -19,6 +18,7 @@ const projectFilterOptions = [
 function PlayerIcon({ name }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {name === "play" && <path d="m9 5 11 7-11 7V5Z" fill="currentColor" stroke="none" />}
+    {name === "image" && <><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="16" cy="8" r="1.5" /><path d="m3 17 6-7 5 6 3-3 4 5" /></>}
     {name === "pause" && <><path d="M8 5v14M16 5v14" strokeWidth="3" /></>}
     {name === "close" && <path d="m6 6 12 12M18 6 6 18" />}
     {name === "plus" && <path d="M12 5v14M5 12h14" />}
@@ -55,14 +55,14 @@ function ProjectMedia({ image, projectTitle, index }) {
   const [videoPaused, setVideoPaused] = useState(false);
   const [videoMuted, setVideoMuted] = useState(false);
   const [mobileVideoLoading, setMobileVideoLoading] = useState(false);
-  const videoStartedRef = useRef(false);
-  const autoplayRef = useRef(false);
-  const [countdownDelay, setCountdownDelay] = useState(0);
-  const playButtonRef = useRef(null);
   const videoRef = useRef(null);
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const panRef = useRef({ x: 0, y: 0 });
+  const touchGestureRef = useRef(null);
+  const [activeImage, setActiveImage] = useState(0);
+  const [slideDirection, setSlideDirection] = useState(1);
   const [isPanning, setIsPanning] = useState(false);
   const imageRef = useRef(null);
   const dragRef = useRef(null);
@@ -70,22 +70,25 @@ function ProjectMedia({ image, projectTitle, index }) {
   const hasStructuredText = Boolean(image.designGoal || hasPrinciples);
   const hasText = Boolean(image.heading || image.text || hasStructuredText);
   const isImage = image.type === "image" && !playingVideo;
+  // Reuse the current artwork for the three temporary slides.
+  const imageSlides = image.images?.length ? image.images : [image, image, image];
+  const currentImage = imageSlides[activeImage];
   const canToggleDetails = hasStructuredText && playingVideo;
   const detailsCollapsed = canToggleDetails && !detailsOpen;
-  const startVideo = useCallback((automatic = false) => {
-    setCountdownDelay(0);
-    videoStartedRef.current = true;
-    autoplayRef.current = automatic;
-    setMobileVideoLoading(!automatic && window.matchMedia(MOBILE_VIEW).matches);
-    setVideoMuted(automatic);
+  const startVideo = useCallback(() => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().catch(() => {});
+    }
+    setMobileVideoLoading(window.matchMedia(MOBILE_VIEW).matches);
+    setVideoMuted(false);
     setVideoProgress(0);
     setVideoError(false);
-    setVideoPaused(true);
+    setVideoPaused(!videoRef.current || videoRef.current.paused);
     setPlayingVideo(true);
   }, []);
 
   const closeVideo = useCallback(() => {
-    autoplayRef.current = false;
     videoRef.current?.pause();
     setPlayingVideo(false);
     setVideoError(false);
@@ -95,73 +98,10 @@ function ProjectMedia({ image, projectTitle, index }) {
   }, []);
 
   useEffect(() => {
-    if (playingVideo && !autoplayRef.current) {
+    if (playingVideo) {
       imageRef.current?.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
     }
   }, [playingVideo]);
-
-  useEffect(() => {
-    const frame = imageRef.current;
-    const playButton = playButtonRef.current;
-    const viewer = frame?.closest(`.${styles.viewerContent}`);
-    if (!frame || !playButton || !viewer) return;
-
-    const mobile = window.matchMedia(MOBILE_VIEW);
-    let frameRatio = 0;
-    let buttonRatio = 0;
-    let timer;
-
-    function updateAutoplay() {
-      if (videoStartedRef.current) return;
-      const inView = frameRatio >= 0.5 && buttonRatio >= 0.99;
-      if (mobile.matches || !inView || document.hidden || getComputedStyle(frame).visibility !== "visible") {
-        clearTimeout(timer);
-        timer = undefined;
-        setCountdownDelay(0);
-        setMobileVideoLoading(false);
-        return;
-      }
-      if (timer !== undefined) return;
-
-      const delay = DESKTOP_AUTOPLAY_DELAY;
-      setCountdownDelay(delay);
-      timer = window.setTimeout(() => {
-        timer = undefined;
-        if (videoStartedRef.current) return;
-        if (!mobile.matches && !document.hidden && getComputedStyle(frame).visibility === "visible") startVideo(true);
-        else {
-          setCountdownDelay(0);
-          setMobileVideoLoading(false);
-        }
-      }, delay);
-    }
-
-    function handleViewportChange() {
-      if (mobile.matches && autoplayRef.current) closeVideo();
-      updateAutoplay();
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === frame) frameRatio = entry.intersectionRatio;
-        else buttonRatio = entry.intersectionRatio;
-      }
-      if (autoplayRef.current && frameRatio < 0.01 && !frame.closest("[data-mobile-fullscreen]")) {
-        closeVideo();
-      }
-      updateAutoplay();
-    }, { root: viewer, rootMargin: "-64px 0px 0px", threshold: [0.01, 0.5, 0.99] });
-    observer.observe(frame);
-    observer.observe(playButton);
-    document.addEventListener("visibilitychange", updateAutoplay);
-    mobile.addEventListener("change", handleViewportChange);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", updateAutoplay);
-      mobile.removeEventListener("change", handleViewportChange);
-    };
-  }, [closeVideo, image.videoSrc, startVideo]);
 
   useLayoutEffect(() => {
     if (mobileFullscreen || !fullscreenScrollRef.current) return;
@@ -197,36 +137,192 @@ function ProjectMedia({ image, projectTitle, index }) {
       const y = focalPoint ? current.y + (1 - ratio) * (focalPoint.y - bounds.height / 2 - current.y) : current.y;
       const maxX = bounds.width * (nextZoom - 1) / 2;
       const maxY = bounds.height * (nextZoom - 1) / 2;
-      return {
+      const nextPan = {
         x: Math.max(-maxX, Math.min(maxX, x)),
         y: Math.max(-maxY, Math.min(maxY, y)),
       };
+      panRef.current = nextPan;
+      return nextPan;
     });
   }, []);
 
-  useEffect(() => {
-    const image = imageRef.current;
-    if (!image) return;
-    function handleWheel(event) {
-      // Trackpad pinch gestures arrive as Ctrl+wheel; ordinary wheel scrolling stays native.
-      if (!isImage || !event.ctrlKey || !event.deltaY || !window.matchMedia("(min-width: 701px)").matches) return;
-      event.preventDefault();
-      updateZoom(zoomRef.current * Math.exp(-event.deltaY * 0.01));
-    }
-    image.addEventListener("wheel", handleWheel, { passive: false });
-    return () => image.removeEventListener("wheel", handleWheel);
-  }, [updateZoom, isImage]);
+  const navigateImage = useCallback((step) => {
+    if (!step) return;
+    setSlideDirection(step < 0 ? -1 : 1);
+    setActiveImage((current) => (current + step + imageSlides.length) % imageSlides.length);
+    zoomRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
+    touchGestureRef.current = null;
+    dragRef.current = null;
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setIsPanning(false);
+  }, [imageSlides.length]);
 
-  function stopPanning(event, zoomAtPoint = false) {
+  useEffect(() => {
+    const frame = imageRef.current;
+    if (!frame || !isImage) return;
+    let swipeDistance = 0;
+    let lastWheelAt = 0;
+    let advanced = false;
+    let advancedAt = 0;
+    let direction = 0;
+    let peakDelta = 0;
+    let previousDelta = 0;
+    let momentumDecayed = false;
+
+    function handleWheel(event) {
+      if (!window.matchMedia("(min-width: 701px)").matches) return;
+      // Trackpad pinch gestures arrive as Ctrl+wheel.
+      if (event.ctrlKey) {
+        event.preventDefault();
+        updateZoom(zoomRef.current * Math.exp(-event.deltaY * 0.01));
+        return;
+      }
+      // Leave vertical page scrolling native and zoomed-image dragging intact.
+      if (zoomRef.current !== 1 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const now = performance.now();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientWidth : 1;
+      const delta = event.deltaX * unit;
+      const magnitude = Math.abs(delta);
+      const nextDirection = Math.sign(delta);
+      const idle = now - lastWheelAt > 160;
+      const reversed = nextDirection !== direction && magnitude >= 8 && now - advancedAt > 100;
+      const newImpulse = momentumDecayed && magnitude >= Math.max(8, previousDelta * 2.5) && now - advancedAt > 180;
+      if (idle || reversed || newImpulse) {
+        swipeDistance = 0;
+        advanced = false;
+        peakDelta = 0;
+        momentumDecayed = false;
+        direction = nextDirection;
+      }
+      lastWheelAt = now;
+      peakDelta = Math.max(peakDelta, magnitude);
+      if (advanced && magnitude <= Math.max(2, peakDelta * .35)) momentumDecayed = true;
+      previousDelta = magnitude;
+      // One image per gesture. A fading momentum tail cannot advance again;
+      // a fresh impulse or direction change starts the next gesture.
+      if (advanced) return;
+      if (Math.sign(swipeDistance) !== nextDirection) swipeDistance = 0;
+      swipeDistance += delta;
+      if (Math.abs(swipeDistance) >= 40) {
+        navigateImage(swipeDistance > 0 ? 1 : -1);
+        advanced = true;
+        advancedAt = now;
+        direction = nextDirection;
+      }
+    }
+
+    frame.addEventListener("wheel", handleWheel, { passive: false });
+    return () => frame.removeEventListener("wheel", handleWheel);
+  }, [isImage, navigateImage, updateZoom]);
+
+  useEffect(() => {
+    if (!isImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const artwork = imageRef.current?.querySelector("img");
+    const animation = artwork?.animate([
+      { translate: slideDirection < 0 ? "-6% 0" : "6% 0", opacity: .5 },
+      { translate: "0 0", opacity: 1 },
+    ], { duration: 240, easing: "ease-out" });
+    return () => animation?.cancel();
+  }, [activeImage, slideDirection, isImage]);
+
+  useEffect(() => {
+    const frame = imageRef.current;
+    if (!frame || !isImage) return;
+
+    function startGesture(event) {
+      const touches = [...event.touches];
+      if (touches.length >= 2) {
+        event.preventDefault();
+        const [a, b] = touches;
+        const bounds = frame.getBoundingClientRect();
+        touchGestureRef.current = {
+          type: "pinch", distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+          zoom: zoomRef.current, pan: panRef.current,
+          x: (a.clientX + b.clientX) / 2 - bounds.left - bounds.width / 2,
+          y: (a.clientY + b.clientY) / 2 - bounds.top - bounds.height / 2,
+        };
+      } else if (touches.length === 1 && zoomRef.current > 1) {
+        event.preventDefault();
+        touchGestureRef.current = { type: "pan", x: touches[0].clientX, y: touches[0].clientY, pan: panRef.current };
+      } else if (touches.length === 1) {
+        touchGestureRef.current = { type: "swipe", x: touches[0].clientX, y: touches[0].clientY };
+      } else touchGestureRef.current = null;
+    }
+
+    function moveGesture(event) {
+      const gesture = touchGestureRef.current;
+      if (!gesture) return;
+      if (gesture.type === "swipe") {
+        const touch = event.touches[0];
+        if (touch && Math.abs(touch.clientX - gesture.x) > 8 && Math.abs(touch.clientX - gesture.x) > Math.abs(touch.clientY - gesture.y)) event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      const bounds = frame.getBoundingClientRect();
+      let nextZoom = zoomRef.current;
+      let x;
+      let y;
+      if (gesture.type === "pinch" && event.touches.length >= 2) {
+        const [a, b] = event.touches;
+        nextZoom = Math.max(1, Math.min(5, gesture.zoom * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / gesture.distance));
+        const ratio = nextZoom / gesture.zoom;
+        x = (a.clientX + b.clientX) / 2 - bounds.left - bounds.width / 2 - (gesture.x - gesture.pan.x) * ratio;
+        y = (a.clientY + b.clientY) / 2 - bounds.top - bounds.height / 2 - (gesture.y - gesture.pan.y) * ratio;
+      } else if (gesture.type === "pan" && event.touches.length === 1) {
+        x = gesture.pan.x + event.touches[0].clientX - gesture.x;
+        y = gesture.pan.y + event.touches[0].clientY - gesture.y;
+      } else return;
+      const maxX = bounds.width * (nextZoom - 1) / 2;
+      const maxY = bounds.height * (nextZoom - 1) / 2;
+      const nextPan = { x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)) };
+      zoomRef.current = nextZoom;
+      panRef.current = nextPan;
+      setZoom(nextZoom);
+      setPan(nextPan);
+    }
+
+    function endGesture(event) {
+      const gesture = touchGestureRef.current;
+      if (event.type === "touchend" && gesture?.type === "swipe" && event.touches.length === 0) {
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - gesture.x;
+        const dy = touch.clientY - gesture.y;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) navigateImage(dx < 0 ? 1 : -1);
+      }
+      if (event.type === "touchcancel") touchGestureRef.current = null;
+      else startGesture(event);
+    }
+
+    frame.addEventListener("touchstart", startGesture, { passive: false });
+    frame.addEventListener("touchmove", moveGesture, { passive: false });
+    frame.addEventListener("touchend", endGesture, { passive: false });
+    frame.addEventListener("touchcancel", endGesture, { passive: false });
+    return () => {
+      touchGestureRef.current = null;
+      frame.removeEventListener("touchstart", startGesture);
+      frame.removeEventListener("touchmove", moveGesture);
+      frame.removeEventListener("touchend", endGesture);
+      frame.removeEventListener("touchcancel", endGesture);
+    };
+  }, [isImage, navigateImage]);
+
+  function selectImage(dotIndex) {
+    const mobile = window.matchMedia(MOBILE_VIEW).matches;
+    navigateImage(mobile ? 1 : dotIndex - activeImage);
+  }
+
+  function stopPanning(event) {
     const drag = dragRef.current;
     if (drag?.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setIsPanning(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    if (zoomAtPoint && !drag.moved) {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        updateZoom(zoomRef.current + 0.5, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
-    }
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (event.type === "pointerup" && zoomRef.current === 1 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) navigateImage(dx < 0 ? 1 : -1);
   }
 
   return (
@@ -244,11 +340,11 @@ function ProjectMedia({ image, projectTitle, index }) {
         }
       }}
     >
-      <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""}`}>
+      <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""} ${image.type === "image" ? styles.hasMediaSequence : ""}`}>
         <div
           ref={imageRef}
-          className={`${styles.featureImage} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
-          style={{ "--image-zoom": zoom, "--image-pan-x": `${pan.x}px`, "--image-pan-y": `${pan.y}px` }}
+          className={`${styles.featureImage} ${isImage ? styles.swipeImage : ""} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
+          style={{ "--image-zoom": zoom, "--image-pan-x": `${pan.x}px`, "--image-pan-y": `${pan.y}px`, "--slide-enter-x": slideDirection < 0 ? "-6%" : "6%" }}
           onKeyDown={(event) => {
             if (event.key === "Escape" && playingVideo) {
               event.preventDefault();
@@ -257,11 +353,11 @@ function ProjectMedia({ image, projectTitle, index }) {
             }
           }}
           onPointerDown={(event) => {
-            if (!isImage || event.button !== 0 || event.target.closest("button") || event.target.closest(`.${styles.zoomControls}`)) return;
+            if (!isImage || event.pointerType === "touch" || event.button !== 0 || event.target.closest("button") || event.target.closest(`.${styles.zoomControls}`)) return;
             dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y, moved: false };
+            event.currentTarget.setPointerCapture(event.pointerId);
             if (zoom > 1) {
               event.preventDefault();
-              event.currentTarget.setPointerCapture(event.pointerId);
               setIsPanning(true);
             }
           }}
@@ -273,39 +369,39 @@ function ProjectMedia({ image, projectTitle, index }) {
             const bounds = event.currentTarget.getBoundingClientRect();
             const maxX = bounds.width * (zoom - 1) / 2;
             const maxY = bounds.height * (zoom - 1) / 2;
-            setPan({
+            const nextPan = {
               x: Math.max(-maxX, Math.min(maxX, drag.panX + event.clientX - drag.x)),
               y: Math.max(-maxY, Math.min(maxY, drag.panY + event.clientY - drag.y)),
-            });
+            };
+            panRef.current = nextPan;
+            setPan(nextPan);
           }}
-          onPointerUp={(event) => stopPanning(event, true)}
+          onPointerUp={stopPanning}
           onPointerCancel={stopPanning}
           onLostPointerCapture={stopPanning}
         >
-          {isImage && <Image src={image.src} alt={image.alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />}
+          {isImage && <Image className={styles.imageSlide} src={typeof currentImage === "string" ? currentImage : currentImage.src} alt={currentImage.alt || image.alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />}
           {mobileVideoLoading && <span className={styles.mobileVideoSpinner} role="status" aria-label="Loading video" />}
-          {playingVideo && <video ref={videoRef} className={styles.mediaVideo} src={image.videoSrc} autoPlay muted={videoMuted} playsInline preload="metadata" aria-label={`${projectTitle} video ${index + 1}`} onCanPlay={() => setMobileVideoLoading(false)} onPlay={() => setVideoPaused(false)} onPause={() => setVideoPaused(true)} onTimeUpdate={(event) => { const video = event.currentTarget; setVideoProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }} onError={() => { setVideoError(true); setMobileVideoLoading(false); }} />}
+          {playingVideo && <video ref={videoRef} className={styles.mediaVideo} src={image.videoSrc} autoPlay muted={videoMuted} playsInline preload="metadata" aria-label={`${projectTitle} video ${index + 1}`} onWaiting={() => setVideoPaused(true)} onPlaying={() => { setMobileVideoLoading(false); setVideoPaused(false); }} onCanPlay={() => setMobileVideoLoading(false)} onPlay={() => setVideoPaused(false)} onPause={() => setVideoPaused(true)} onTimeUpdate={(event) => { const video = event.currentTarget; setVideoProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }} onError={() => { setVideoError(true); setMobileVideoLoading(false); }} />}
           {playingVideo && videoError && <p className={styles.videoError} role="alert">This video could not be loaded.</p>}
           {image.type === "video" && <video ref={videoRef} className={styles.mediaVideo} src={image.src} controls preload="metadata" playsInline aria-label={image.heading || `${projectTitle} video ${index + 1}`} />}
           {image.type === "youtube" && (youtubeEmbedUrl(image.src) ? (
             <iframe className={styles.mediaVideo} src={youtubeEmbedUrl(image.src)} title={image.heading || `${projectTitle} YouTube video ${index + 1}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : <p className={styles.invalidMedia}>Invalid YouTube URL</p>)}
         </div>
+        {isImage && (
+          <div className={styles.mediaSequence} role="group" aria-label="Choose an image">
+            {imageSlides.map((_, dotIndex) => (
+              <button key={dotIndex} type="button" className={styles.mediaSequenceButton} aria-label={`Image ${dotIndex + 1}`} aria-current={dotIndex === activeImage ? "true" : undefined} onClick={() => selectImage(dotIndex)}>
+                <span className={styles.mediaSequenceDot} />
+              </button>
+            ))}
+          </div>
+        )}
         {image.type === "image" && image.videoSrc && (
-          <button ref={playButtonRef} className={styles.centerPlay} type="button" hidden={!isImage} aria-label={`Play video for ${projectTitle}`} onClick={() => startVideo()}>
+          <button className={styles.centerPlay} type="button" hidden={!isImage} aria-label={`Play video for ${projectTitle}`} onClick={() => startVideo()}>
             <span className={styles.playIcon}>
               <PlayerIcon name="play" />
-              {countdownDelay > 0 && (
-                <svg
-                  className={styles.playCountdown}
-                  style={{ "--play-countdown-duration": `${countdownDelay}ms` }}
-                  viewBox="0 0 44 44"
-                  aria-hidden="true"
-                >
-                  <circle cx="22" cy="22" r="20" />
-                  <circle className={styles.playCountdownFill} cx="22" cy="22" r="20" pathLength="1" />
-                </svg>
-              )}
             </span>
             <span className={styles.playHint}>Play video</span>
           </button>
@@ -317,11 +413,9 @@ function ProjectMedia({ image, projectTitle, index }) {
         {playingVideo && <div className={styles.videoToolbar}>
           <button type="button" aria-label={videoPaused ? "Play video" : "Pause video"} onClick={() => { const video = videoRef.current; if (video?.paused) video.play(); else video?.pause(); }}><PlayerIcon name={videoPaused ? "play" : "pause"} /></button>
           <input type="range" min="0" max="100" step="0.1" value={videoProgress} aria-label="Video position" onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(videoRef.current?.duration)) { videoRef.current.currentTime = videoRef.current.duration * value / 100; setVideoProgress(value); } }} />
-          {autoplayRef.current && (
-            <button type="button" aria-label={videoMuted ? "Unmute video" : "Mute video"} onClick={() => setVideoMuted((muted) => !muted)}>
-              <PlayerIcon name={videoMuted ? "muted" : "sound"} />
-            </button>
-          )}
+          <button type="button" aria-label={videoMuted ? "Unmute video" : "Mute video"} onClick={() => setVideoMuted((muted) => !muted)}>
+            <PlayerIcon name={videoMuted ? "muted" : "sound"} />
+          </button>
           <button
             type="button"
             aria-label={mobileFullscreen ? "Exit fullscreen" : "Close video and return to image"}
