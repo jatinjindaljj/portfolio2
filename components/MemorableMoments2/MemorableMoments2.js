@@ -14,6 +14,36 @@ const captions = {
   "/moments/desktop/MM_4.png": ["Field visit", "On the water in Gujarat", "Learning how the Navy plans to use drones."],
 };
 
+function MomentPhoto({ image, mobileImage, alt }) {
+  const [status, setStatus] = useState("loading");
+
+  return (
+    <div className={styles.print} aria-busy={status === "loading"}>
+      <div className={styles.photo}>
+        {status !== "loaded" && (
+          <div className={styles.photoStatus} role="status">
+            {status === "loading" && <span className={styles.spinner} aria-hidden="true" />}
+            <span>{status === "error" ? "Photo couldn't load. Please refresh to try again." : "Loading photo…"}</span>
+          </div>
+        )}
+        <picture>
+          <source media="(max-width: 700px)" srcSet={mobileImage || image} width={mobileImage ? 1038 : 1952} height={mobileImage ? 1402 : 1062} />
+          <Image
+            unoptimized
+            src={image}
+            width={1952}
+            height={1062}
+            alt={alt}
+            className={status === "loaded" ? styles.photoLoaded : styles.photoPending}
+            onLoad={() => setStatus("loaded")}
+            onError={() => setStatus("error")}
+          />
+        </picture>
+      </div>
+    </div>
+  );
+}
+
 export default function MemorableMoments() {
   const { isDragging, ...dragHandlers } = useDragToScroll(":scope > div");
   const track = useRef(null);
@@ -83,12 +113,7 @@ export default function MemorableMoments() {
                 <span className={styles.tag}>{category}</span>
                 <h3>{title}</h3>
                 <p>{caption}</p>
-                <div className={styles.print}>
-                  <picture>
-                    <source media="(max-width: 700px)" srcSet={mobileImage || image} />
-                    <Image unoptimized src={image} width={1952} height={1062} alt={alt} />
-                  </picture>
-                </div>
+                <MomentPhoto image={image} mobileImage={mobileImage} alt={alt} />
               </article>
             </div>
           );
