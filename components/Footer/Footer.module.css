@@ -29,6 +29,8 @@
   gap: 28px clamp(38px, 4.3vw, 82px);
 }
 
+.removedLinkSpace { visibility: hidden; }
+
 .links a,
 .links span {
   color: inherit;

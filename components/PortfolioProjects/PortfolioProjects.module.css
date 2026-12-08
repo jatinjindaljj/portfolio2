@@ -373,6 +373,9 @@
   .imageStack { gap: 32px; }
   .feature { min-width: 0; padding: 10px; }
   .imageArea { height: clamp(240px, 68vw, 460px); }
+  .centerPlay { min-height: 36px; }
+  .playIcon { width: 28px; height: 28px; }
+  .centerPlay svg { width: 16px; height: 16px; }
   .withText { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 10px; }
   .withStructuredText .videoActive { --player-max-height: max(48px, calc(100dvh - 246px)); }
   .withStructuredText[data-details-collapsed] {
@@ -451,7 +454,13 @@
   }
 }
 
-.imageFullscreenToggle { display: none; position: absolute; z-index: 3; right: 10px; bottom: 10px; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid #ffffff66; border-radius: 50%; background: #171717b3; color: #fff; cursor: pointer; }
+.imageFullscreenToggle { display: none; position: absolute; z-index: 3; right: 10px; bottom: 10px; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid #ffffff66; border-radius: 6px; background: #171717b3; color: #fff; cursor: pointer; }
+.featureImage > .imageFullscreenToggle {
+  right: 0;
+  bottom: 0;
+  border-width: 1px 0 0 1px;
+  border-radius: 6px 0 0;
+}
 .imageFullscreenToggle svg { width: 14px; height: 14px; }
 .imageFullscreenToggle::before { content: ""; position: absolute; inset: -6px; }
 @media (max-width: 700px), (pointer: coarse) and (max-height: 700px) {
@@ -468,11 +477,12 @@
 .fullscreenNext { right: 12px; }
 .fullscreenCount { position: absolute; bottom: 12px; left: 50%; padding: 5px 12px; border-radius: 20px; background: #171717b3; color: #fff; font-size: 12px; transform: translateX(-50%); pointer-events: none; }
 .imageFullscreenToggle:focus-visible, .fullscreenArrow:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.featureImage > .imageFullscreenToggle:focus-visible { outline-offset: -3px; }
 
 /* Keep controls in the dialog's viewport, outside the rotated image's clipping. */
 .fullscreenControls { position: absolute; z-index: 10; inset: 0; visibility: visible; pointer-events: none; }
 .fullscreenControlLayout { --control-inset: max(24px, env(safe-area-inset-top), env(safe-area-inset-bottom)); position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); }
-.fullscreenControlLayout .imageFullscreenToggle { display: grid; top: var(--control-inset); right: var(--control-inset); bottom: auto; width: 28px; height: 28px; border-radius: 5.6px; background: #111e; border-color: #fff; pointer-events: auto; }
+.fullscreenControlLayout .imageFullscreenToggle { display: grid; top: var(--control-inset); right: var(--control-inset); bottom: auto; width: 28px; height: 28px; border: 0; border-radius: 5.6px; background: #111e; pointer-events: auto; }
 .fullscreenControlLayout .fullscreenArrow { background: #111e; border-color: #fff; pointer-events: auto; }
 .fullscreenControlLayout .fullscreenPrevious { left: var(--control-inset); }
 .fullscreenControlLayout .fullscreenNext { right: var(--control-inset); }
