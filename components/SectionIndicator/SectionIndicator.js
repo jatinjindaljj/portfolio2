@@ -14,13 +14,11 @@ const sections = [
   { id: "contact", label: "Let’s Connect" },
 ];
 
-const MENU_CLICKS_KEY = "portfolio-section-menu-clicks";
-
 export default function SectionIndicator() {
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState("introduction");
   const [open, setOpen] = useState(false);
-  const [hintRequest, setHintRequest] = useState(0);
+  const [hintRequest, setHintRequest] = useState({ id: 0, source: null });
   const [hinting, setHinting] = useState(false);
   const [entranceSettled, setEntranceSettled] = useState(false);
   const [menuClicks, setMenuClicks] = useState(0);
@@ -39,27 +37,12 @@ export default function SectionIndicator() {
   }
 
   function recordMenuClick() {
+    // Dismiss hints for this page visit only; replay them after a reload.
     const clicks = Math.min(2, menuClicksRef.current + 1);
     menuClicksRef.current = clicks;
     setMenuClicks(clicks);
     if (clicks >= 2) setHinting(false);
-    try {
-      localStorage.setItem(MENU_CLICKS_KEY, String(clicks));
-    } catch {
-      // Keep the preference for this visit if browser storage is unavailable.
-    }
   }
-
-  useEffect(() => {
-    try {
-      const stored = Number(localStorage.getItem(MENU_CLICKS_KEY));
-      const clicks = Number.isFinite(stored) ? Math.max(0, Math.min(2, Math.floor(stored))) : 0;
-      menuClicksRef.current = clicks;
-      setMenuClicks(clicks);
-    } catch {
-      // The menu remains usable without browser storage.
-    }
-  }, []);
 
   useEffect(() => () => clearTimeout(closeTimerRef.current), []);
 
@@ -77,16 +60,19 @@ export default function SectionIndicator() {
   useEffect(() => {
     if (!entranceSettled || hintsDismissed) return;
     // Start the hint only after the final line's original entrance has ended.
-    const timer = setTimeout(() => setHintRequest((value) => value || 1), 300);
+    const timer = setTimeout(() => setHintRequest((value) => value.id ? value : { id: 1, source: "entrance" }), 300);
     return () => clearTimeout(timer);
   }, [entranceSettled, hintsDismissed]);
 
   useEffect(() => {
-    if (open || hintsDismissed) setHinting(false);
-    if (hintsDismissed) return;
-    if (!entranceSettled || !hintRequest || handledHint.current === hintRequest) return;
-    handledHint.current = hintRequest;
-    if (open) return;
+    // The once-per-visit midpoint reminder also runs after two menu clicks.
+    const dismissed = hintsDismissed && hintRequest.source !== "midpoint";
+    if (open || dismissed) {
+      setHinting(false);
+      return;
+    }
+    if (!entranceSettled || !hintRequest.id || handledHint.current === hintRequest.id) return;
+    handledHint.current = hintRequest.id;
     setHinting(true);
     const timer = setTimeout(() => setHinting(false), 2400);
     return () => clearTimeout(timer);
@@ -122,15 +108,18 @@ export default function SectionIndicator() {
       }
       const scrollableHeight = document.documentElement.scrollHeight - innerHeight;
       const bottomDistance = scrollableHeight - window.scrollY;
-      if (revealed.current && !midpointReached && scrollableHeight > 0 && window.scrollY >= scrollableHeight / 2) {
+      const midpointJustReached = revealed.current && !midpointReached && scrollableHeight > 0 && window.scrollY >= scrollableHeight / 2;
+      if (midpointJustReached) {
         midpointReached = true;
-        if (menuClicksRef.current < 2) setHintRequest((value) => value + 1);
+        setHintRequest((value) => ({ id: value.id + 1, source: "midpoint" }));
       }
       if (bottomDistance <= 2) {
         next = sections[sections.length - 1].id;
         if (revealed.current && !bottomReached) {
           bottomReached = true;
-          if (menuClicksRef.current < 2) setHintRequest((value) => value + 1);
+          if (!midpointJustReached && menuClicksRef.current < 2) {
+            setHintRequest((value) => ({ id: value.id + 1, source: "bottom" }));
+          }
         }
       } else if (bottomDistance > 120) {
         bottomReached = false;
@@ -206,7 +195,7 @@ export default function SectionIndicator() {
     >
       <button
         ref={triggerRef}
-        className={`${styles.trigger} ${hinting && !hintsDismissed ? styles.hinting : ""}`}
+        className={`${styles.trigger} ${hinting ? styles.hinting : ""}`}
         type="button"
         aria-label={`Section navigation: ${sections.find((section) => section.id === activeId)?.label}`}
         aria-controls="section-indicator-menu"
