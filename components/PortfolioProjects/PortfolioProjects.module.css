@@ -211,11 +211,24 @@
   .mediaSequenceButton:hover .mediaSequenceDot { background: #ddd; transform: scale(1.3); }
 }
 .imageSlide { pointer-events: none; }
+.imageSlides, .imageSlidePanel { position: absolute; inset: 0; pointer-events: none; }
+.imageSlidePanel { background: #000; }
+.imageSlideIncoming { animation: gallerySlideIn 380ms cubic-bezier(.22, .61, .36, 1) both; }
+.imageSlideOutgoing { animation: gallerySlideOut 380ms cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes gallerySlideIn {
+  from { transform: translateX(var(--slide-enter-x)); }
+  to { transform: translateX(0); }
+}
+@keyframes gallerySlideOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--slide-exit-x)); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .imageSlideIncoming, .imageSlideOutgoing { animation: none; }
   .mediaSequenceDot { transition: none; }
 }
-.withStructuredText[data-mobile-fullscreen] .mediaSequence { display: none; }
-.withStructuredText[data-mobile-fullscreen] .hasMediaSequence .videoToolbar { top: 100%; }
+.feature[data-mobile-fullscreen] .mediaSequence { display: none; }
+.feature[data-mobile-fullscreen] .hasMediaSequence .videoToolbar { top: 100%; }
 .playButton { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 8px; border: 1px solid #fff; border-radius: 22px; background: rgba(0, 0, 0, .8); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .playButton:hover:not(:disabled) { background: #fff; color: #000; }
 .playButton:disabled { opacity: .5; cursor: default; }
@@ -384,10 +397,16 @@
 }
 
 .viewer[open]:has([data-mobile-fullscreen]) {
-  width: 100vw;
-  height: 100dvh;
+  inset: auto;
+  top: var(--fullscreen-top, 0px);
+  left: var(--fullscreen-left, 0px);
+  width: var(--fullscreen-width, 100vw);
+  height: var(--fullscreen-height, 100dvh);
+  margin: 0;
   border-radius: 0;
   background: #000;
+  animation: none;
+  transform: none;
 }
 .viewer:has([data-mobile-fullscreen]) > .viewerContent {
   overflow: hidden;
@@ -396,38 +415,68 @@
 .viewer:has([data-mobile-fullscreen]) > :is(.projectMenuAnchor, .closeButton) {
   visibility: hidden;
 }
-.withStructuredText[data-mobile-fullscreen] {
+.feature[data-mobile-fullscreen] {
   position: fixed;
   z-index: 4;
-  top: 50%;
-  left: 50%;
+  top: calc(var(--fullscreen-top, 0px) + var(--fullscreen-height, 100dvh) / 2);
+  left: calc(var(--fullscreen-left, 0px) + var(--fullscreen-width, 100vw) / 2);
   display: block;
-  width: 100vw;
-  height: 100dvh;
+  width: var(--fullscreen-width, 100vw);
+  height: var(--fullscreen-height, 100dvh);
   margin: 0;
   padding: 0;
   border-radius: 0;
   visibility: visible;
   transform: translate(-50%, -50%);
 }
-.withStructuredText[data-mobile-fullscreen] .videoActive {
+.feature[data-mobile-fullscreen] .videoActive {
   width: 100%;
   max-width: none;
   height: calc(100% - 48px);
   margin: 0;
   aspect-ratio: auto;
 }
-.withStructuredText[data-mobile-fullscreen] .featureImage {
+.feature[data-mobile-fullscreen] .featureImage {
   border: 0;
   border-radius: 0;
 }
-.withStructuredText[data-mobile-fullscreen] .videoToolbar {
+.feature[data-mobile-fullscreen] .videoToolbar {
   padding-inline: 8px;
 }
 @media (orientation: portrait) {
-  .withStructuredText[data-mobile-fullscreen] {
-    width: 100dvh;
-    height: 100vw;
+  .feature[data-mobile-fullscreen] {
+    width: var(--fullscreen-height, 100dvh);
+    height: var(--fullscreen-width, 100vw);
     transform: translate(-50%, -50%) rotate(90deg);
   }
+}
+
+.imageFullscreenToggle { display: none; position: absolute; z-index: 3; right: 10px; bottom: 10px; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid #ffffff66; border-radius: 50%; background: #171717b3; color: #fff; cursor: pointer; }
+.imageFullscreenToggle svg { width: 14px; height: 14px; }
+.imageFullscreenToggle::before { content: ""; position: absolute; inset: -6px; }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 700px) {
+  .imageFullscreenToggle { display: grid; }
+}
+.feature[data-mobile-fullscreen] .imageArea:not(.videoActive) { width: 100%; max-width: none; height: 100%; margin: 0; aspect-ratio: auto; }
+.feature[data-mobile-fullscreen] .featureText { display: none; }
+.feature[data-mobile-fullscreen] .swipeImage { touch-action: none; }
+.feature[data-mobile-fullscreen] .centerPlay { display: none; }
+.feature[data-mobile-fullscreen] .imageFullscreenToggle { display: grid; z-index: 5; top: 12px; right: 12px; bottom: auto; width: 28px; height: 28px; border-radius: 5.6px; background: #111e; border-color: #fff; }
+.feature[data-mobile-fullscreen] .imageFullscreenToggle svg { width: 14px; height: 14px; }
+.fullscreenArrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff66; border-radius: 50%; background: #171717b3; color: #fff; cursor: pointer; transform: translateY(-50%); }
+.fullscreenPrevious { left: 12px; }
+.fullscreenNext { right: 12px; }
+.fullscreenCount { position: absolute; bottom: 12px; left: 50%; padding: 5px 12px; border-radius: 20px; background: #171717b3; color: #fff; font-size: 12px; transform: translateX(-50%); pointer-events: none; }
+.imageFullscreenToggle:focus-visible, .fullscreenArrow:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Keep controls in the dialog's viewport, outside the rotated image's clipping. */
+.fullscreenControls { position: absolute; z-index: 10; inset: 0; visibility: visible; pointer-events: none; }
+.fullscreenControlLayout { --control-inset: max(24px, env(safe-area-inset-top), env(safe-area-inset-bottom)); position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); }
+.fullscreenControlLayout .imageFullscreenToggle { display: grid; top: var(--control-inset); right: var(--control-inset); bottom: auto; width: 28px; height: 28px; border-radius: 5.6px; background: #111e; border-color: #fff; pointer-events: auto; }
+.fullscreenControlLayout .fullscreenArrow { background: #111e; border-color: #fff; pointer-events: auto; }
+.fullscreenControlLayout .fullscreenPrevious { left: var(--control-inset); }
+.fullscreenControlLayout .fullscreenNext { right: var(--control-inset); }
+.fullscreenControlLayout .fullscreenCount { bottom: var(--control-inset); }
+@media (orientation: portrait) {
+  .fullscreenControlLayout { width: var(--fullscreen-height, 100dvh); height: var(--fullscreen-width, 100vw); transform: translate(-50%, -50%) rotate(90deg); }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { projectItems } from "./projectItems";
 import styles from "./PortfolioProjects.module.css";
@@ -23,6 +24,10 @@ function PlayerIcon({ name }) {
     {name === "close" && <path d="m6 6 12 12M18 6 6 18" />}
     {name === "plus" && <path d="M12 5v14M5 12h14" />}
     {name === "minus" && <path d="M5 12h14" />}
+    {name === "expand" && <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />}
+    {name === "minimize" && <path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5" />}
+    {name === "previous" && <path d="m14 6-6 6 6 6" />}
+    {name === "next" && <path d="m10 6 6 6-6 6" />}
     {(name === "sound" || name === "muted") && <path d="M11 5 6 9H3v6h3l5 4V5Z" />}
     {name === "sound" && <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />}
     {name === "muted" && <path d="m15 10 4 4m0-4-4 4" />}
@@ -42,6 +47,39 @@ function youtubeEmbedUrl(src) {
   } catch {
     return null;
   }
+}
+
+function SlidingArtwork({ slide, activeIndex, direction, alt }) {
+  const lastSlide = useRef({ slide, index: activeIndex });
+  const [outgoing, setOutgoing] = useState(null);
+
+  useLayoutEffect(() => {
+    if (lastSlide.current.index === activeIndex) return;
+    const previous = lastSlide.current;
+    lastSlide.current = { slide, index: activeIndex };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOutgoing(null);
+      return;
+    }
+    setOutgoing(previous);
+    // Also clean up if an animation is interrupted or the tab is hidden.
+    const timer = setTimeout(() => setOutgoing(null), 450);
+    return () => clearTimeout(timer);
+  }, [slide, activeIndex]);
+
+  const source = (item) => typeof item === "string" ? item : item.src;
+  return (
+    <div className={styles.imageSlides} style={{ "--slide-enter-x": direction < 0 ? "-100%" : "100%", "--slide-exit-x": direction < 0 ? "100%" : "-100%" }}>
+      {outgoing && (
+        <div key={`out-${outgoing.index}-${activeIndex}`} className={`${styles.imageSlidePanel} ${styles.imageSlideOutgoing}`} aria-hidden="true">
+          <Image className={styles.imageSlide} src={source(outgoing.slide)} alt="" fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />
+        </div>
+      )}
+      <div key={activeIndex} className={`${styles.imageSlidePanel} ${outgoing ? styles.imageSlideIncoming : ""}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget) setOutgoing(null); }}>
+        <Image className={styles.imageSlide} src={source(slide)} alt={slide.alt || alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />
+      </div>
+    </div>
+  );
 }
 
 function ProjectMedia({ image, projectTitle, index }) {
@@ -65,6 +103,7 @@ function ProjectMedia({ image, projectTitle, index }) {
   const [slideDirection, setSlideDirection] = useState(1);
   const [isPanning, setIsPanning] = useState(false);
   const imageRef = useRef(null);
+  const imageFullscreenRef = useRef(null);
   const dragRef = useRef(null);
   const hasPrinciples = Array.isArray(image.designPrinciples) && image.designPrinciples.length > 0;
   const hasStructuredText = Boolean(image.designGoal || hasPrinciples);
@@ -74,7 +113,7 @@ function ProjectMedia({ image, projectTitle, index }) {
   const imageSlides = image.images?.length ? image.images : [image, image, image];
   const currentImage = imageSlides[activeImage];
   const canToggleDetails = hasStructuredText && playingVideo;
-  const detailsCollapsed = canToggleDetails && !detailsOpen;
+  const detailsCollapsed = mobileFullscreen || (canToggleDetails && !detailsOpen);
   const startVideo = useCallback(() => {
     if (videoRef.current) {
       videoRef.current.currentTime = 0;
@@ -110,12 +149,51 @@ function ProjectMedia({ image, projectTitle, index }) {
     viewerContent.scrollTo({ top: scrollTop, behavior: "instant" });
   }, [mobileFullscreen]);
 
+  useLayoutEffect(() => {
+    if (!mobileFullscreen) return;
+    const viewer = imageRef.current?.closest("dialog");
+    if (!viewer) return;
+    const viewport = window.visualViewport;
+    const properties = ["--fullscreen-width", "--fullscreen-height", "--fullscreen-left", "--fullscreen-top"];
+    const previous = properties.map((property) => viewer.style.getPropertyValue(property));
+    function fitVisibleViewport() {
+      const width = Math.min(viewport?.width || innerWidth, document.documentElement.clientWidth);
+      const height = Math.min(viewport?.height || innerHeight, innerHeight);
+      viewer.style.setProperty("--fullscreen-width", `${width}px`);
+      viewer.style.setProperty("--fullscreen-height", `${height}px`);
+      viewer.style.setProperty("--fullscreen-left", `${viewport?.offsetLeft || 0}px`);
+      viewer.style.setProperty("--fullscreen-top", `${viewport?.offsetTop || 0}px`);
+    }
+    fitVisibleViewport();
+    viewport?.addEventListener("resize", fitVisibleViewport);
+    viewport?.addEventListener("scroll", fitVisibleViewport);
+    window.addEventListener("resize", fitVisibleViewport);
+    return () => {
+      viewport?.removeEventListener("resize", fitVisibleViewport);
+      viewport?.removeEventListener("scroll", fitVisibleViewport);
+      window.removeEventListener("resize", fitVisibleViewport);
+      properties.forEach((property, index) => previous[index] ? viewer.style.setProperty(property, previous[index]) : viewer.style.removeProperty(property));
+    };
+  }, [mobileFullscreen]);
+
+  function resetImageTransform() {
+    zoomRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
+    touchGestureRef.current = null;
+    dragRef.current = null;
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setIsPanning(false);
+  }
+
   function exitMobileFullscreen() {
+    if (isImage) resetImageTransform();
     setMobileFullscreen(false);
     setDetailsOpen(true);
   }
 
   function expandPlayer() {
+    if (isImage) resetImageTransform();
     if (window.matchMedia(MOBILE_VIEW).matches) {
       const viewerContent = imageRef.current?.closest(`.${styles.viewerContent}`);
       if (viewerContent) fullscreenScrollRef.current = { viewerContent, scrollTop: viewerContent.scrollTop };
@@ -123,6 +201,10 @@ function ProjectMedia({ image, projectTitle, index }) {
     }
     setDetailsOpen(false);
   }
+
+  useEffect(() => {
+    if (mobileFullscreen && isImage) imageFullscreenRef.current?.focus({ preventScroll: true });
+  }, [mobileFullscreen, isImage]);
 
   const updateZoom = useCallback((value, focalPoint) => {
     const nextZoom = Math.max(1, Math.min(5, value));
@@ -219,36 +301,38 @@ function ProjectMedia({ image, projectTitle, index }) {
   }, [isImage, navigateImage, updateZoom]);
 
   useEffect(() => {
-    if (!isImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const artwork = imageRef.current?.querySelector("img");
-    const animation = artwork?.animate([
-      { translate: slideDirection < 0 ? "-6% 0" : "6% 0", opacity: .5 },
-      { translate: "0 0", opacity: 1 },
-    ], { duration: 240, easing: "ease-out" });
-    return () => animation?.cancel();
-  }, [activeImage, slideDirection, isImage]);
-
-  useEffect(() => {
     const frame = imageRef.current;
     if (!frame || !isImage) return;
 
+    function point(touch) {
+      const bounds = frame.getBoundingClientRect();
+      const rotated = mobileFullscreen && window.matchMedia("(orientation: portrait)").matches;
+      return rotated
+        ? { x: touch.clientY - bounds.top, y: bounds.right - touch.clientX }
+        : { x: touch.clientX - bounds.left, y: touch.clientY - bounds.top };
+    }
+
     function startGesture(event) {
+      if (event.target.closest("button")) {
+        touchGestureRef.current = null;
+        return;
+      }
       const touches = [...event.touches];
       if (touches.length >= 2) {
         event.preventDefault();
-        const [a, b] = touches;
-        const bounds = frame.getBoundingClientRect();
+        const [a, b] = touches.map(point);
         touchGestureRef.current = {
-          type: "pinch", distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+          type: "pinch", distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
           zoom: zoomRef.current, pan: panRef.current,
-          x: (a.clientX + b.clientX) / 2 - bounds.left - bounds.width / 2,
-          y: (a.clientY + b.clientY) / 2 - bounds.top - bounds.height / 2,
+          x: (a.x + b.x) / 2 - frame.clientWidth / 2,
+          y: (a.y + b.y) / 2 - frame.clientHeight / 2,
         };
       } else if (touches.length === 1 && zoomRef.current > 1) {
         event.preventDefault();
-        touchGestureRef.current = { type: "pan", x: touches[0].clientX, y: touches[0].clientY, pan: panRef.current };
+        touchGestureRef.current = { type: "pan", ...point(touches[0]), pan: panRef.current };
       } else if (touches.length === 1) {
-        touchGestureRef.current = { type: "swipe", x: touches[0].clientX, y: touches[0].clientY };
+        if (mobileFullscreen) event.preventDefault();
+        touchGestureRef.current = { type: "swipe", ...point(touches[0]) };
       } else touchGestureRef.current = null;
     }
 
@@ -256,27 +340,27 @@ function ProjectMedia({ image, projectTitle, index }) {
       const gesture = touchGestureRef.current;
       if (!gesture) return;
       if (gesture.type === "swipe") {
-        const touch = event.touches[0];
-        if (touch && Math.abs(touch.clientX - gesture.x) > 8 && Math.abs(touch.clientX - gesture.x) > Math.abs(touch.clientY - gesture.y)) event.preventDefault();
+        const touch = event.touches[0] && point(event.touches[0]);
+        if (touch && Math.abs(touch.x - gesture.x) > 8 && Math.abs(touch.x - gesture.x) > Math.abs(touch.y - gesture.y)) event.preventDefault();
         return;
       }
       event.preventDefault();
-      const bounds = frame.getBoundingClientRect();
       let nextZoom = zoomRef.current;
       let x;
       let y;
       if (gesture.type === "pinch" && event.touches.length >= 2) {
-        const [a, b] = event.touches;
-        nextZoom = Math.max(1, Math.min(5, gesture.zoom * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / gesture.distance));
+        const [a, b] = [...event.touches].map(point);
+        nextZoom = Math.max(1, Math.min(5, gesture.zoom * Math.hypot(a.x - b.x, a.y - b.y) / gesture.distance));
         const ratio = nextZoom / gesture.zoom;
-        x = (a.clientX + b.clientX) / 2 - bounds.left - bounds.width / 2 - (gesture.x - gesture.pan.x) * ratio;
-        y = (a.clientY + b.clientY) / 2 - bounds.top - bounds.height / 2 - (gesture.y - gesture.pan.y) * ratio;
+        x = (a.x + b.x) / 2 - frame.clientWidth / 2 - (gesture.x - gesture.pan.x) * ratio;
+        y = (a.y + b.y) / 2 - frame.clientHeight / 2 - (gesture.y - gesture.pan.y) * ratio;
       } else if (gesture.type === "pan" && event.touches.length === 1) {
-        x = gesture.pan.x + event.touches[0].clientX - gesture.x;
-        y = gesture.pan.y + event.touches[0].clientY - gesture.y;
+        const touch = point(event.touches[0]);
+        x = gesture.pan.x + touch.x - gesture.x;
+        y = gesture.pan.y + touch.y - gesture.y;
       } else return;
-      const maxX = bounds.width * (nextZoom - 1) / 2;
-      const maxY = bounds.height * (nextZoom - 1) / 2;
+      const maxX = frame.clientWidth * (nextZoom - 1) / 2;
+      const maxY = frame.clientHeight * (nextZoom - 1) / 2;
       const nextPan = { x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)) };
       zoomRef.current = nextZoom;
       panRef.current = nextPan;
@@ -287,9 +371,9 @@ function ProjectMedia({ image, projectTitle, index }) {
     function endGesture(event) {
       const gesture = touchGestureRef.current;
       if (event.type === "touchend" && gesture?.type === "swipe" && event.touches.length === 0) {
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - gesture.x;
-        const dy = touch.clientY - gesture.y;
+        const touch = point(event.changedTouches[0]);
+        const dx = touch.x - gesture.x;
+        const dy = touch.y - gesture.y;
         if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) navigateImage(dx < 0 ? 1 : -1);
       }
       if (event.type === "touchcancel") touchGestureRef.current = null;
@@ -307,7 +391,7 @@ function ProjectMedia({ image, projectTitle, index }) {
       frame.removeEventListener("touchend", endGesture);
       frame.removeEventListener("touchcancel", endGesture);
     };
-  }, [isImage, navigateImage]);
+  }, [isImage, navigateImage, mobileFullscreen]);
 
   function selectImage(dotIndex) {
     const mobile = window.matchMedia(MOBILE_VIEW).matches;
@@ -338,13 +422,18 @@ function ProjectMedia({ image, projectTitle, index }) {
           event.stopPropagation();
           exitMobileFullscreen();
         }
+        if (mobileFullscreen && isImage && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          event.stopPropagation();
+          navigateImage(event.key === "ArrowLeft" ? -1 : 1);
+        }
       }}
     >
       <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""} ${image.type === "image" ? styles.hasMediaSequence : ""}`}>
         <div
           ref={imageRef}
           className={`${styles.featureImage} ${isImage ? styles.swipeImage : ""} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
-          style={{ "--image-zoom": zoom, "--image-pan-x": `${pan.x}px`, "--image-pan-y": `${pan.y}px`, "--slide-enter-x": slideDirection < 0 ? "-6%" : "6%" }}
+          style={{ "--image-zoom": zoom, "--image-pan-x": `${pan.x}px`, "--image-pan-y": `${pan.y}px` }}
           onKeyDown={(event) => {
             if (event.key === "Escape" && playingVideo) {
               event.preventDefault();
@@ -380,7 +469,22 @@ function ProjectMedia({ image, projectTitle, index }) {
           onPointerCancel={stopPanning}
           onLostPointerCapture={stopPanning}
         >
-          {isImage && <Image className={styles.imageSlide} src={typeof currentImage === "string" ? currentImage : currentImage.src} alt={currentImage.alt || image.alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />}
+          {isImage && <SlidingArtwork slide={currentImage} activeIndex={activeImage} direction={slideDirection} alt={image.alt} />}
+          {isImage && !mobileFullscreen && (
+            <button ref={imageFullscreenRef} className={styles.imageFullscreenToggle} type="button" aria-label={mobileFullscreen ? "Close image fullscreen" : "View image fullscreen"} onClick={mobileFullscreen ? exitMobileFullscreen : expandPlayer}>
+              <PlayerIcon name={mobileFullscreen ? "close" : "expand"} />
+            </button>
+          )}
+          {isImage && mobileFullscreen && imageRef.current?.closest("dialog") && createPortal(
+            <div className={styles.fullscreenControls}>
+              <div className={styles.fullscreenControlLayout}>
+              <button ref={imageFullscreenRef} className={styles.imageFullscreenToggle} type="button" aria-label="Close image fullscreen" onClick={exitMobileFullscreen}><PlayerIcon name="close" /></button>
+              <button className={`${styles.fullscreenArrow} ${styles.fullscreenPrevious}`} type="button" aria-label="Previous fullscreen image" onClick={() => navigateImage(-1)}><PlayerIcon name="previous" /></button>
+              <button className={`${styles.fullscreenArrow} ${styles.fullscreenNext}`} type="button" aria-label="Next fullscreen image" onClick={() => navigateImage(1)}><PlayerIcon name="next" /></button>
+              <span className={styles.fullscreenCount} role="status">{activeImage + 1} / {imageSlides.length}</span>
+              </div>
+            </div>, imageRef.current.closest("dialog")
+          )}
           {mobileVideoLoading && <span className={styles.mobileVideoSpinner} role="status" aria-label="Loading video" />}
           {playingVideo && <video ref={videoRef} className={styles.mediaVideo} src={image.videoSrc} autoPlay muted={videoMuted} playsInline preload="metadata" aria-label={`${projectTitle} video ${index + 1}`} onWaiting={() => setVideoPaused(true)} onPlaying={() => { setMobileVideoLoading(false); setVideoPaused(false); }} onCanPlay={() => setMobileVideoLoading(false)} onPlay={() => setVideoPaused(false)} onPause={() => setVideoPaused(true)} onTimeUpdate={(event) => { const video = event.currentTarget; setVideoProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }} onError={() => { setVideoError(true); setMobileVideoLoading(false); }} />}
           {playingVideo && videoError && <p className={styles.videoError} role="alert">This video could not be loaded.</p>}

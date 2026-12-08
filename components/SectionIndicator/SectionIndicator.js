@@ -14,6 +14,8 @@ const sections = [
   { id: "contact", label: "Let’s Connect" },
 ];
 
+const MENU_CLICKS_KEY = "portfolio-section-menu-clicks";
+
 export default function SectionIndicator() {
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState("introduction");
@@ -21,6 +23,9 @@ export default function SectionIndicator() {
   const [hintRequest, setHintRequest] = useState(0);
   const [hinting, setHinting] = useState(false);
   const [entranceSettled, setEntranceSettled] = useState(false);
+  const [menuClicks, setMenuClicks] = useState(0);
+  const menuClicksRef = useRef(0);
+  const hintsDismissed = menuClicks >= 2;
   const handledHint = useRef(0);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -32,6 +37,29 @@ export default function SectionIndicator() {
     clearTimeout(closeTimerRef.current);
     closeTimerRef.current = null;
   }
+
+  function recordMenuClick() {
+    const clicks = Math.min(2, menuClicksRef.current + 1);
+    menuClicksRef.current = clicks;
+    setMenuClicks(clicks);
+    if (clicks >= 2) setHinting(false);
+    try {
+      localStorage.setItem(MENU_CLICKS_KEY, String(clicks));
+    } catch {
+      // Keep the preference for this visit if browser storage is unavailable.
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const stored = Number(localStorage.getItem(MENU_CLICKS_KEY));
+      const clicks = Number.isFinite(stored) ? Math.max(0, Math.min(2, Math.floor(stored))) : 0;
+      menuClicksRef.current = clicks;
+      setMenuClicks(clicks);
+    } catch {
+      // The menu remains usable without browser storage.
+    }
+  }, []);
 
   useEffect(() => () => clearTimeout(closeTimerRef.current), []);
 
@@ -47,21 +75,22 @@ export default function SectionIndicator() {
   }, [visible]);
 
   useEffect(() => {
-    if (!entranceSettled) return;
+    if (!entranceSettled || hintsDismissed) return;
     // Start the hint only after the final line's original entrance has ended.
     const timer = setTimeout(() => setHintRequest((value) => value || 1), 300);
     return () => clearTimeout(timer);
-  }, [entranceSettled]);
+  }, [entranceSettled, hintsDismissed]);
 
   useEffect(() => {
-    if (open) setHinting(false);
+    if (open || hintsDismissed) setHinting(false);
+    if (hintsDismissed) return;
     if (!entranceSettled || !hintRequest || handledHint.current === hintRequest) return;
     handledHint.current = hintRequest;
     if (open) return;
     setHinting(true);
     const timer = setTimeout(() => setHinting(false), 2400);
     return () => clearTimeout(timer);
-  }, [hintRequest, open, entranceSettled]);
+  }, [hintRequest, open, entranceSettled, hintsDismissed]);
 
   useEffect(() => {
     if (!open || !focusFirstLink.current) return;
@@ -73,6 +102,7 @@ export default function SectionIndicator() {
   useEffect(() => {
     let frame;
     let bottomReached = false;
+    let midpointReached = false;
     const update = () => {
       frame = undefined;
       if (!revealed.current) {
@@ -90,12 +120,17 @@ export default function SectionIndicator() {
           next = section.id;
         }
       }
-      const bottomDistance = document.documentElement.scrollHeight - window.scrollY - innerHeight;
+      const scrollableHeight = document.documentElement.scrollHeight - innerHeight;
+      const bottomDistance = scrollableHeight - window.scrollY;
+      if (revealed.current && !midpointReached && scrollableHeight > 0 && window.scrollY >= scrollableHeight / 2) {
+        midpointReached = true;
+        if (menuClicksRef.current < 2) setHintRequest((value) => value + 1);
+      }
       if (bottomDistance <= 2) {
         next = sections[sections.length - 1].id;
         if (revealed.current && !bottomReached) {
           bottomReached = true;
-          setHintRequest((value) => value + 1);
+          if (menuClicksRef.current < 2) setHintRequest((value) => value + 1);
         }
       } else if (bottomDistance > 120) {
         bottomReached = false;
@@ -122,6 +157,7 @@ export default function SectionIndicator() {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
+    recordMenuClick();
     cancelDelayedClose();
     triggerRef.current?.focus({ preventScroll: true });
     setOpen(false);
@@ -170,12 +206,13 @@ export default function SectionIndicator() {
     >
       <button
         ref={triggerRef}
-        className={`${styles.trigger} ${hinting ? styles.hinting : ""}`}
+        className={`${styles.trigger} ${hinting && !hintsDismissed ? styles.hinting : ""}`}
         type="button"
         aria-label={`Section navigation: ${sections.find((section) => section.id === activeId)?.label}`}
         aria-controls="section-indicator-menu"
         aria-expanded={open}
         onClick={() => {
+          recordMenuClick();
           cancelDelayedClose();
           setOpen((current) => !current);
         }}
