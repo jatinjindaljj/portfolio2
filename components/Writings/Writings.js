@@ -8,7 +8,7 @@ import styles from "./Writings.module.css";
 const writings = [
   { title: "Skills to 10x your value as a designer", href: "https://quill-grip-eea.notion.site/Skills-to-10x-your-value-as-a-designer-3cb4837f3dab80f1b563f004f9723989?source=copy_link" },
   { title: "How Good Design Benefits a Business in Multiple Ways", href: "https://app.notion.com/p/How-Good-Design-Benefits-a-Business-in-Multiple-Ways-3cf4837f3dab801ab87fe33a07738762?source=copy_link" },
-  { title: "Systems Thinking_ Solve the Problem, Not the Symptom", href: "https://app.notion.com/p/Systems-Thinking_-Solve-the-Problem-Not-the-Symptom-3d04837f3dab8065bb29df205dede231?source=copy_link" },
+  { title: "Systems Thinking - Solve the Problem, Not the Symptom", href: "https://app.notion.com/p/Systems-Thinking_-Solve-the-Problem-Not-the-Symptom-3d04837f3dab8065bb29df205dede231?source=copy_link" },
   { title: "How to Design Immersive Experiences — A Guide for Product Owners", href: "https://app.notion.com/p/How-to-Design-Immersive-Experiences-A-Guide-for-Product-Owners-3d14837f3dab8085b414c960b9d6e865?source=copy_link" },
 ];
 
