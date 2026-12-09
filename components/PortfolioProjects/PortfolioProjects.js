@@ -49,9 +49,31 @@ function youtubeEmbedUrl(src) {
   }
 }
 
-function SlidingArtwork({ slide, activeIndex, direction, alt }) {
+function SlidingArtwork({ slide, slides, activeIndex, direction, alt }) {
   const lastSlide = useRef({ slide, index: activeIndex });
   const [outgoing, setOutgoing] = useState(null);
+  const [firstLoaded, setFirstLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!firstLoaded || slides.length < 2) return;
+    let cancelled = false;
+    let pending;
+    let next = 1;
+    function preloadNext() {
+      if (cancelled || next >= slides.length) return;
+      const item = slides[next++];
+      pending = new window.Image();
+      pending.decoding = "async";
+      pending.fetchPriority = "low";
+      pending.onload = pending.onerror = preloadNext;
+      pending.src = typeof item === "string" ? item : item.src;
+    }
+    preloadNext();
+    return () => {
+      cancelled = true;
+      if (pending) pending.onload = pending.onerror = null;
+    };
+  }, [firstLoaded, slides]);
 
   useLayoutEffect(() => {
     if (lastSlide.current.index === activeIndex) return;
@@ -76,7 +98,7 @@ function SlidingArtwork({ slide, activeIndex, direction, alt }) {
         </div>
       )}
       <div key={activeIndex} className={`${styles.imageSlidePanel} ${outgoing ? styles.imageSlideIncoming : ""}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget) setOutgoing(null); }}>
-        <Image className={styles.imageSlide} src={source(slide)} alt={slide.alt || alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />
+        <Image className={styles.imageSlide} src={source(slide)} alt={slide.alt || alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} onLoad={() => { if (activeIndex === 0) setFirstLoaded(true); }} />
       </div>
     </div>
   );
@@ -109,8 +131,8 @@ function ProjectMedia({ image, projectTitle, index }) {
   const hasStructuredText = Boolean(image.designGoal || hasPrinciples);
   const hasText = Boolean(image.heading || image.text || hasStructuredText);
   const isImage = image.type === "image" && !playingVideo;
-  // Reuse the current artwork for the three temporary slides.
-  const imageSlides = image.images?.length ? image.images : [image, image, image];
+  const imageSlides = image.images?.length ? image.images : [image];
+  const hasMultipleImages = imageSlides.length > 1;
   const currentImage = imageSlides[activeImage];
   const canToggleDetails = hasStructuredText && playingVideo;
   const detailsCollapsed = mobileFullscreen || (canToggleDetails && !detailsOpen);
@@ -229,7 +251,7 @@ function ProjectMedia({ image, projectTitle, index }) {
   }, []);
 
   const navigateImage = useCallback((step) => {
-    if (!step) return;
+    if (!step || imageSlides.length < 2) return;
     setSlideDirection(step < 0 ? -1 : 1);
     setActiveImage((current) => (current + step + imageSlides.length) % imageSlides.length);
     zoomRef.current = 1;
@@ -262,7 +284,7 @@ function ProjectMedia({ image, projectTitle, index }) {
         return;
       }
       // Leave vertical page scrolling native and zoomed-image dragging intact.
-      if (zoomRef.current !== 1 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (imageSlides.length < 2 || zoomRef.current !== 1 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const now = performance.now();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientWidth : 1;
@@ -298,7 +320,7 @@ function ProjectMedia({ image, projectTitle, index }) {
 
     frame.addEventListener("wheel", handleWheel, { passive: false });
     return () => frame.removeEventListener("wheel", handleWheel);
-  }, [isImage, navigateImage, updateZoom]);
+  }, [isImage, navigateImage, updateZoom, imageSlides.length]);
 
   useEffect(() => {
     const frame = imageRef.current;
@@ -394,8 +416,7 @@ function ProjectMedia({ image, projectTitle, index }) {
   }, [isImage, navigateImage, mobileFullscreen]);
 
   function selectImage(dotIndex) {
-    const mobile = window.matchMedia(MOBILE_VIEW).matches;
-    navigateImage(mobile ? 1 : dotIndex - activeImage);
+    navigateImage(dotIndex - activeImage);
   }
 
   function stopPanning(event) {
@@ -429,7 +450,7 @@ function ProjectMedia({ image, projectTitle, index }) {
         }
       }}
     >
-      <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""} ${image.type === "image" ? styles.hasMediaSequence : ""}`}>
+      <div className={`${styles.imageArea} ${playingVideo ? styles.videoActive : ""} ${image.type === "image" && (hasMultipleImages || image.videoSrc) ? styles.hasMediaSequence : ""}`}>
         <div
           ref={imageRef}
           className={`${styles.featureImage} ${isImage ? styles.swipeImage : ""} ${isImage && zoom > 1 ? styles.zoomed : ""} ${isPanning ? styles.panning : ""}`}
@@ -469,7 +490,7 @@ function ProjectMedia({ image, projectTitle, index }) {
           onPointerCancel={stopPanning}
           onLostPointerCapture={stopPanning}
         >
-          {isImage && <SlidingArtwork slide={currentImage} activeIndex={activeImage} direction={slideDirection} alt={image.alt} />}
+          {isImage && <SlidingArtwork slide={currentImage} slides={imageSlides} activeIndex={activeImage} direction={slideDirection} alt={image.alt} />}
           {isImage && !mobileFullscreen && (
             <button ref={imageFullscreenRef} className={styles.imageFullscreenToggle} type="button" aria-label={mobileFullscreen ? "Close image fullscreen" : "View image fullscreen"} onClick={mobileFullscreen ? exitMobileFullscreen : expandPlayer}>
               <PlayerIcon name={mobileFullscreen ? "close" : "expand"} />
@@ -479,9 +500,11 @@ function ProjectMedia({ image, projectTitle, index }) {
             <div className={styles.fullscreenControls}>
               <div className={styles.fullscreenControlLayout}>
               <button ref={imageFullscreenRef} className={styles.imageFullscreenToggle} type="button" aria-label="Close image fullscreen" onClick={exitMobileFullscreen}><PlayerIcon name="close" /></button>
-              <button className={`${styles.fullscreenArrow} ${styles.fullscreenPrevious}`} type="button" aria-label="Previous fullscreen image" onClick={() => navigateImage(-1)}><PlayerIcon name="previous" /></button>
-              <button className={`${styles.fullscreenArrow} ${styles.fullscreenNext}`} type="button" aria-label="Next fullscreen image" onClick={() => navigateImage(1)}><PlayerIcon name="next" /></button>
-              <span className={styles.fullscreenCount} role="status">{activeImage + 1} / {imageSlides.length}</span>
+              {hasMultipleImages && <>
+                <button className={`${styles.fullscreenArrow} ${styles.fullscreenPrevious}`} type="button" aria-label="Previous fullscreen image" onClick={() => navigateImage(-1)}><PlayerIcon name="previous" /></button>
+                <button className={`${styles.fullscreenArrow} ${styles.fullscreenNext}`} type="button" aria-label="Next fullscreen image" onClick={() => navigateImage(1)}><PlayerIcon name="next" /></button>
+                <span className={styles.fullscreenCount} role="status">{activeImage + 1} / {imageSlides.length}</span>
+              </>}
               </div>
             </div>, imageRef.current.closest("dialog")
           )}
@@ -493,7 +516,7 @@ function ProjectMedia({ image, projectTitle, index }) {
             <iframe className={styles.mediaVideo} src={youtubeEmbedUrl(image.src)} title={image.heading || `${projectTitle} YouTube video ${index + 1}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : <p className={styles.invalidMedia}>Invalid YouTube URL</p>)}
         </div>
-        {isImage && (
+        {isImage && hasMultipleImages && (
           <div className={styles.mediaSequence} role="group" aria-label="Choose an image">
             {imageSlides.map((_, dotIndex) => (
               <button key={dotIndex} type="button" className={styles.mediaSequenceButton} aria-label={`Image ${dotIndex + 1}`} aria-current={dotIndex === activeImage ? "true" : undefined} onClick={() => selectImage(dotIndex)}>
@@ -566,7 +589,7 @@ function ProjectEntry({ project }) {
   );
 }
 
-export default function PortfolioProjects({ thumbnails = [] }) {
+export default function PortfolioProjects({ projects = projectItems, thumbnails = [] }) {
   const dialogRef = useRef(null);
   const collageRef = useRef(null);
   const [collageVisible, setCollageVisible] = useState(false);
@@ -580,7 +603,7 @@ export default function PortfolioProjects({ thumbnails = [] }) {
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [filterCollapsed, setFilterCollapsed] = useState(false);
   const filterLabel = projectFilterOptions.find((option) => option.value === projectFilter)?.label ?? "ALL";
-  const visibleProjects = projectItems.filter((project) => projectFilter === "all" || project.id === projectFilter);
+  const visibleProjects = projects.filter((project) => projectFilter === "all" || project.id === projectFilter);
 
   useEffect(() => {
     const element = collageRef.current;

@@ -5,6 +5,8 @@ import Projects from "@/components/Projects/Projects";
 import Writings from "@/components/Writings/Writings";
 import Introduction from "@/components/Introduction/Introduction";
 import PortfolioProjects from "@/components/PortfolioProjects/PortfolioProjects";
+import { projectItems } from "@/components/PortfolioProjects/projectItems";
+import { getProjectImages } from "@/components/PortfolioProjects/projectImages";
 import { getGalleryThumbnails } from "@/components/DesignGallery/galleryData";
 import Footer from "@/components/Footer/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -22,7 +24,7 @@ export default function Page() {
       <Projects />
       {/* <CaseStudies2 /> */}
       <Writings />
-      <PortfolioProjects thumbnails={getGalleryThumbnails()} />
+      <PortfolioProjects projects={getProjectImages(projectItems)} thumbnails={getGalleryThumbnails()} />
       <Footer />
     </main>
   );

@@ -8,10 +8,12 @@ import original from "../MemorableMoments/MemorableMoments.module.css";
 import styles from "./MemorableMoments2.module.css";
 
 const captions = {
-  "/moments/desktop/MM_1.png": ["User testing", "Design in the field", "Putting equipment in users’ hands and watching how they use it."],
-  "/moments/desktop/MM_2.png": ["Team travels", "A few days in Agra", "Exploring the city together and celebrating a few wins."],
-  "/moments/desktop/MM_3.png": ["Celebrations", "The colours of Holi", "A day for good food, bright colours and catching up."],
-  "/moments/desktop/MM_4.png": ["Field visit", "On the water in Gujarat", "Learning how the Navy plans to use drones."],
+  "/moments/desktop/MM_1.png": ["User testing", "Learning from users", "Watching, listening and learning from people as they put the design to the test."],
+  "/moments/desktop/MM_2.png": ["Office party", "Good times with the team", "Taking a break from work to celebrate and spend time together."],
+  "/moments/desktop/MM_3.png": ["Field visit", "Ahmedabad", "Out in Ahmedabad, gathering insights beyond the desk."],
+  "/moments/desktop/MM_4.png": ["Field visit", "Babina", "A visit to Babina, learning from the people and places behind the work."],
+  "/moments/desktop/MM_5.png": ["Field visit", "Uttarakhand", "Taking the work into the field and bringing back fresh perspectives from Uttarakhand."],
+  "/moments/desktop/MM_6.png": ["Field visit", "Guwahati, Assam", "Exploring the context on the ground during a field visit to Guwahati."],
 };
 
 function MomentPhoto({ image, mobileImage, alt }) {

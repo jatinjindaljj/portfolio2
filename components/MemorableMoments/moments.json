@@ -2,25 +2,37 @@
   {
     "image": "/moments/desktop/MM_1.png",
     "mobileImage": "/moments/mobile/MM_1.png",
-    "mainHeading": "Doing User Testing (The Most Important and Fun Part of My Job)",
-    "alt": "Collage of user testing sessions and field equipment"
+    "mainHeading": "Learning from Users, One Test at a Time",
+    "alt": "Moments from user testing sessions"
   },
   {
     "image": "/moments/desktop/MM_2.png",
     "mobileImage": "/moments/mobile/MM_2.png",
-    "mainHeading": "Explored Agra, Partied Hard & Celebrated Some Wins",
-    "alt": "Collage of team moments outdoors and at events"
+    "mainHeading": "Good Times with the Team",
+    "alt": "Team moments at an office party"
   },
   {
     "image": "/moments/desktop/MM_3.png",
     "mobileImage": "/moments/mobile/MM_3.png",
-    "mainHeading": "Played Holi, Enjoyed Good Food & Had Lots of Fun",
-    "alt": "Collage of team celebrations and gatherings"
+    "mainHeading": "In the Field: Ahmedabad",
+    "alt": "Moments from a field visit to Ahmedabad"
   },
   {
     "image": "/moments/desktop/MM_4.png",
     "mobileImage": "/moments/mobile/MM_4.png",
-    "mainHeading": "Trip to Gujarat — Understanding the Navy’s Requirements and How It Plans to Use Drones",
-    "alt": "Collage of work and travel moments on a boat"
+    "mainHeading": "In the Field: Babina",
+    "alt": "Moments from a field visit to Babina"
+  },
+  {
+    "image": "/moments/desktop/MM_5.png",
+    "mobileImage": "/moments/mobile/MM_5.png",
+    "mainHeading": "In the Field: Uttarakhand",
+    "alt": "Moments from a field visit to Uttarakhand"
+  },
+  {
+    "image": "/moments/desktop/MM_6.png",
+    "mobileImage": "/moments/mobile/MM_6.png",
+    "mainHeading": "In the Field: Guwahati, Assam",
+    "alt": "Moments from a field visit to Guwahati, Assam"
   }
 ]
