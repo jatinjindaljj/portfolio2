@@ -49,31 +49,24 @@ function youtubeEmbedUrl(src) {
   }
 }
 
-function SlidingArtwork({ slide, slides, activeIndex, direction, alt }) {
+const imageSource = (item) => typeof item === "string" ? item : item.src;
+
+function GalleryImage({ src, alt = "", ...props }) {
+  const [result, setResult] = useState(null);
+  const status = result?.src === src ? result.status : "loading";
+
+  return <>
+    <Image {...props} src={src} alt={alt} fill unoptimized loading="eager" draggable={false}
+      onLoad={() => setResult({ src, status: "loaded" })}
+      onError={() => setResult({ src, status: "error" })} />
+    {status === "loading" && <span className={styles.imageLoader} role="status" aria-label="Loading image"><span className={styles.imageSpinner} aria-hidden="true" /></span>}
+    {status === "error" && <span className={styles.imageLoadError} role="status">Image could not be loaded.</span>}
+  </>;
+}
+
+function SlidingArtwork({ slide, activeIndex, direction, alt }) {
   const lastSlide = useRef({ slide, index: activeIndex });
   const [outgoing, setOutgoing] = useState(null);
-  const [firstLoaded, setFirstLoaded] = useState(false);
-
-  useEffect(() => {
-    if (!firstLoaded || slides.length < 2) return;
-    let cancelled = false;
-    let pending;
-    let next = 1;
-    function preloadNext() {
-      if (cancelled || next >= slides.length) return;
-      const item = slides[next++];
-      pending = new window.Image();
-      pending.decoding = "async";
-      pending.fetchPriority = "low";
-      pending.onload = pending.onerror = preloadNext;
-      pending.src = typeof item === "string" ? item : item.src;
-    }
-    preloadNext();
-    return () => {
-      cancelled = true;
-      if (pending) pending.onload = pending.onerror = null;
-    };
-  }, [firstLoaded, slides]);
 
   useLayoutEffect(() => {
     if (lastSlide.current.index === activeIndex) return;
@@ -89,16 +82,15 @@ function SlidingArtwork({ slide, slides, activeIndex, direction, alt }) {
     return () => clearTimeout(timer);
   }, [slide, activeIndex]);
 
-  const source = (item) => typeof item === "string" ? item : item.src;
   return (
     <div className={styles.imageSlides} style={{ "--slide-enter-x": direction < 0 ? "-100%" : "100%", "--slide-exit-x": direction < 0 ? "100%" : "-100%" }}>
       {outgoing && (
         <div key={`out-${outgoing.index}-${activeIndex}`} className={`${styles.imageSlidePanel} ${styles.imageSlideOutgoing}`} aria-hidden="true">
-          <Image className={styles.imageSlide} src={source(outgoing.slide)} alt="" fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} />
+          <GalleryImage className={styles.imageSlide} src={imageSource(outgoing.slide)} sizes="(max-width: 700px) 90vw, 70vw" />
         </div>
       )}
       <div key={activeIndex} className={`${styles.imageSlidePanel} ${outgoing ? styles.imageSlideIncoming : ""}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget) setOutgoing(null); }}>
-        <Image className={styles.imageSlide} src={source(slide)} alt={slide.alt || alt || ""} fill sizes="(max-width: 700px) 90vw, 70vw" unoptimized draggable={false} onLoad={() => { if (activeIndex === 0) setFirstLoaded(true); }} />
+        <GalleryImage className={styles.imageSlide} src={imageSource(slide)} alt={slide.alt || alt || ""} sizes="(max-width: 700px) 90vw, 70vw" />
       </div>
     </div>
   );
@@ -490,7 +482,7 @@ function ProjectMedia({ image, projectTitle, index }) {
           onPointerCancel={stopPanning}
           onLostPointerCapture={stopPanning}
         >
-          {isImage && <SlidingArtwork slide={currentImage} slides={imageSlides} activeIndex={activeImage} direction={slideDirection} alt={image.alt} />}
+          {isImage && <SlidingArtwork slide={currentImage} activeIndex={activeImage} direction={slideDirection} alt={image.alt} />}
           {isImage && !mobileFullscreen && (
             <button ref={imageFullscreenRef} className={styles.imageFullscreenToggle} type="button" aria-label={mobileFullscreen ? "Close image fullscreen" : "View image fullscreen"} onClick={mobileFullscreen ? exitMobileFullscreen : expandPlayer}>
               <PlayerIcon name={mobileFullscreen ? "close" : "expand"} />
@@ -606,6 +598,23 @@ export default function PortfolioProjects({ projects = projectItems, thumbnails 
   const visibleProjects = projects.filter((project) => projectFilter === "all" || project.id === projectFilter);
 
   useEffect(() => {
+    // Warm the cache for every project and slide, even before the dialog opens.
+    const sources = new Set([
+      ...thumbnails.map(imageSource),
+      ...projects.flatMap((project) => project.media
+        .filter((item) => item.type === "image")
+        .flatMap((item) => [item.src, ...(item.images || []).map(imageSource)])),
+    ].filter(Boolean));
+    const images = [...sources].map((src) => {
+      const image = new window.Image();
+      image.decoding = "async";
+      image.src = src;
+      return image;
+    });
+    return () => { images.forEach((image) => { image.onload = image.onerror = null; }); };
+  }, [projects, thumbnails]);
+
+  useEffect(() => {
     const element = collageRef.current;
     if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
@@ -670,7 +679,7 @@ export default function PortfolioProjects({ projects = projectItems, thumbnails 
           <span className={styles.collageGrid} aria-hidden="true">
             {thumbnails.map((thumbnail, index) => (
               <span key={thumbnail.id} className={styles.collageImage} data-preview={thumbnail.id} style={{ "--collage-index": index }}>
-                <img src={thumbnail.src} alt="" loading="lazy" draggable={false} />
+                <GalleryImage src={thumbnail.src} sizes="(max-width: 700px) 50vw, 34vw" />
               </span>
             ))}
           </span>

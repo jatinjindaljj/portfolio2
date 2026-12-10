@@ -48,6 +48,38 @@ export default function SectionIndicator() {
 
   useEffect(() => {
     if (!visible) return;
+    const gallery = document.getElementById("gallery");
+    const root = rootRef.current;
+    const panel = root?.querySelector("ul");
+    if (!gallery || !root || !panel) return;
+    let frame;
+    const update = () => {
+      frame = undefined;
+      // Reserve room for the expanded menu so it stays above the footer too.
+      const halfHeight = Math.max(triggerRef.current?.offsetHeight || 0, panel.offsetHeight) / 2;
+      const offset = Math.min(0, gallery.getBoundingClientRect().bottom - 16 - innerHeight / 2 - halfHeight);
+      root.style.setProperty("--menu-offset", `${offset}px`);
+    };
+    const scheduleUpdate = () => {
+      if (frame === undefined) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(gallery);
+    observer.observe(panel);
+    observer.observe(root);
+    update();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const settleWithoutMotion = () => {
       if (motion.matches) setEntranceSettled(true);

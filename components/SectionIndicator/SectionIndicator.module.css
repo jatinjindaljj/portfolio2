@@ -9,7 +9,7 @@
 
 .trigger {
   position: absolute;
-  top: 50%;
+  top: calc(50% + var(--menu-offset, 0px));
   left: 0;
   transform: translateY(-50%);
   pointer-events: auto;
@@ -107,7 +107,7 @@
 
 .panelWrapper {
   position: absolute;
-  top: 50%;
+  top: calc(50% + var(--menu-offset, 0px));
   left: 40px;
   padding-left: 12px;
   opacity: 0;
