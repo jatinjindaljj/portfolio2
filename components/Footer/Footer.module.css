@@ -31,6 +31,11 @@
 
 .removedLinkSpace { visibility: hidden; }
 
+.copyright {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .links a,
 .links span {
   color: inherit;

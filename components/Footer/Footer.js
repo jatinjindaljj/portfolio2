@@ -32,6 +32,7 @@ export default function Footer() {
         })}
         <span className={`${arrowStyles.link} ${styles.removedLinkSpace}`} aria-hidden="true">Youtube</span>
       </nav>
+      <small className={styles.copyright}>&copy; {new Date().getFullYear()} Jatin Jindal. All rights reserved.</small>
     </footer>
   );
 }
