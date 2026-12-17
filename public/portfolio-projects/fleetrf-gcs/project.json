@@ -5,6 +5,258 @@
   "media": [
     {
       "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/2.png",
+      "alt": "FleetRF quick-action toolbar matched to the selected drone’s purple map marker",
+      "heading": "Quick-action toolbar",
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/2.mp4",
+      "contentBlocks": [
+        {
+          "type": "paragraph",
+          "text": "The quick-action toolbar enables users to quickly send commands to drones. When drones are flying and immediate action is required, users can send a command to a particular drone or to all drones at once."
+        },
+        {
+          "type": "paragraph",
+          "text": "While designing this toolbar, I had to make several small but important design decisions to make it easier to use."
+        },
+        {
+          "type": "heading",
+          "text": "1. Circular loading indicator above the icon"
+        },
+        {
+          "type": "paragraph",
+          "text": "I introduced a circular loading indicator above the icon to give users visual feedback while performing an action."
+        },
+        {
+          "type": "paragraph",
+          "text": "After multiple tests, we identified 3 seconds as the optimal duration for the loading indicator."
+        },
+        {
+          "type": "heading",
+          "text": "2. Expanding the icon when clicked"
+        },
+        {
+          "type": "paragraph",
+          "text": "Keeping the icons large by default would take up a significant amount of screen space. We also realised that displaying text labels alongside the icons would occupy even more space."
+        },
+        {
+          "type": "paragraph",
+          "text": "So, I kept the icons large enough to be easily tapped with a finger and designed the interaction so that the icon expands when clicked."
+        },
+        {
+          "type": "heading",
+          "text": "3. Arranging the order of the icons"
+        },
+        {
+          "type": "paragraph",
+          "text": "Hold was one of the most useful and critical actions. Considering its importance, I decided to position it at the leftmost end of the toolbar so that users could easily locate it whenever needed."
+        },
+        {
+          "type": "heading",
+          "text": "4. Showing text labels when the icon expands"
+        },
+        {
+          "type": "paragraph",
+          "text": "During testing, I realised that no matter how intuitive an icon is, users still hesitate until they see the text label."
+        },
+        {
+          "type": "paragraph",
+          "text": "To address this, I designed the interaction to reveal the text label when the icon expands. This allows users to confirm the action they are about to perform without permanently displaying the labels."
+        },
+        {
+          "type": "heading",
+          "text": "5. Grouping Land and RTL under a single icon"
+        },
+        {
+          "type": "paragraph",
+          "text": "Initially, we had two separate buttons for Land and RTL (Return to Launch), bringing the total to five buttons in the quick-action toolbar."
+        },
+        {
+          "type": "paragraph",
+          "text": "After a few tests, we realised that:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The icons were not intuitive enough for users to differentiate between the two actions.",
+            "Both actions are critical and require extra care.",
+            "When users were asked to use RTL for a drone, they often tried to press the icon representing a descending drone."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "What I found interesting was that, from the user's perspective, the first thought in both cases was to bring the drone down. This made the descending drone icon more relatable to both actions."
+        },
+        {
+          "type": "paragraph",
+          "text": "Based on this observation, I designed a pop-up that displays both RTL and Land under a single icon. Both actions are now one additional tap away."
+        },
+        {
+          "type": "paragraph",
+          "text": "With this approach, we achieved:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A cleaner UI with fewer icons.",
+            "A minimal increase in interaction time.",
+            "Easier and more intuitive interaction because the user's mental model matches the system model.",
+            "Better clarity when choosing between two critical actions."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "6. Dynamically changing the colour of the quick-action toolbar"
+        },
+        {
+          "type": "paragraph",
+          "text": "One concern I had was that a drone might already be selected while the user intends to send a command to another drone."
+        },
+        {
+          "type": "paragraph",
+          "text": "Since we had already assigned different colours to drones based on their functions, I decided to extend the same colour system to the quick-action toolbar."
+        },
+        {
+          "type": "paragraph",
+          "text": "The toolbar dynamically changes its colour to match the selected drone. This makes it easier for users to visually confirm whether they are interacting with the intended drone."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/4.png",
+      "alt": "FleetRF map with a green drone route, numbered waypoints, insertion controls, and distance labels",
+      "heading": "Distance between waypoints and total path length",
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/4.mp4",
+      "contentBlocks": [
+        {
+          "type": "paragraph",
+          "text": "These two pieces of information were not essential for most missions, as users were able to complete almost 99% of their missions without them."
+        },
+        {
+          "type": "paragraph",
+          "text": "However, in situations where precision matters, especially when planning missions in tight spaces, the absence of this information becomes a significant inconvenience."
+        },
+        {
+          "type": "paragraph",
+          "text": "In the initial design created by the engineers, this information was displayed in the left panel. When I started working on this feature, I decided to place these data points directly on the mission path. It made more sense to display the information where the user actually needed it."
+        },
+        {
+          "type": "heading",
+          "text": "Deciding the placement and colour of the labels"
+        },
+        {
+          "type": "paragraph",
+          "text": "Once I decided to display the information on the path, there were a few design questions I had to answer:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Should the labels be placed at the centre or the corner of each path segment?",
+            "Should the labels have the same colour as the path?",
+            "How should the total path length be visually differentiated from individual distances?"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "I explored multiple variations of label placement and colour before we finalised the design."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Individual distance labels are placed at the corners of each path segment.",
+            "Black labels are used instead of matching the colour of the path.",
+            "A separate label with a white background displays the total path length."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/portfolio-projects/fleetrf-gcs/3.png",
+      "alt": "FleetRF swarm creation interface with drone selection, leader controls, formation choices, and swarm colors",
+      "heading": "Swarm creation",
+      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/3.mp4",
+      "contentBlocks": [
+        {
+          "type": "paragraph",
+          "text": "Swarm missions are one of the biggest selling points of our software and were also one of the most challenging features for me to design."
+        },
+        {
+          "type": "paragraph",
+          "text": "There are several pieces of information that users need to provide while creating a swarm:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Drones to be included in the swarm.",
+            "Leader or parent drone.",
+            "Formation type.",
+            "Colour of the swarm."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Breaking the process into steps"
+        },
+        {
+          "type": "paragraph",
+          "text": "Since users had to make multiple decisions while creating a swarm, I broke the process into steps."
+        },
+        {
+          "type": "paragraph",
+          "text": "I divided the interface horizontally so that users could access the required information without having to scroll. This lets them focus on one decision at a time."
+        },
+        {
+          "type": "heading",
+          "text": "Arranging drones based on their actual positions on the ground"
+        },
+        {
+          "type": "paragraph",
+          "text": "One interesting observation was that users naturally assumed that the drone displayed at the centre of the list was also the drone physically positioned at the centre on the ground."
+        },
+        {
+          "type": "paragraph",
+          "text": "A regular list of drones would not necessarily match this expectation."
+        },
+        {
+          "type": "paragraph",
+          "text": "To address this, we estimated the relative positions of the drones based on their actual locations on the ground. I then arranged the interface so the drone physically positioned in the middle also appeared at the centre of the list."
+        },
+        {
+          "type": "paragraph",
+          "text": "This made the selection process more natural for users, as the arrangement on the screen was closer to what they expected to see on the ground."
+        },
+        {
+          "type": "heading",
+          "text": "Changing the representation of a swarm based on the zoom level"
+        },
+        {
+          "type": "paragraph",
+          "text": "While designing how a swarm would appear on the map, I had to consider two different levels of interaction."
+        },
+        {
+          "type": "paragraph",
+          "text": "When zoomed out, the user might want to view or interact with the entire swarm. When zoomed in, the user might want to monitor or perform a specific action on an individual drone."
+        },
+        {
+          "type": "paragraph",
+          "text": "I designed the map to show the swarm in two ways:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "When zoomed out, the entire swarm is represented by a single icon.",
+            "When zoomed in, all the drones within the swarm become individually visible."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "This keeps the map clear when viewing multiple swarms while giving users access to individual drones when needed."
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "/portfolio-projects/fleetrf-gcs/1.png",
       "alt": "FleetRF drone status cards showing default, expanded, armed, and rapid-descent states",
       "heading": "Mission Card",
@@ -28,80 +280,6 @@
         }
       ],
       "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/1.mp4"
-    },
-    {
-      "type": "image",
-      "src": "/portfolio-projects/fleetrf-gcs/2.png",
-      "alt": "FleetRF quick-action toolbar matched to the selected drone’s purple map marker",
-      "heading": "Quick Action Toolbar",
-      "designGoal": "When several aircraft are visible on the map, operators need to know which one a command will affect. I designed a toolbar that shows the selected aircraft and keeps its flight controls in the map view.",
-      "designPrinciples": [
-        {
-          "title": "Tie the toolbar to the selected aircraft.",
-          "text": "Displayed the drone name and system ID above the controls and matched the buttons to its map marker colour, giving operators two ways to confirm the target."
-        },
-        {
-          "title": "Clarify icons on touch screens.",
-          "text": "Enlarged the selected control and revealed its label on touch so operators can read the command before committing to it."
-        },
-        {
-          "title": "Give consequential commands a confirmation step.",
-          "text": "Used a circular progress indicator for Return to Launch and Land to make the confirmation window visible before the command is sent."
-        }
-      ],
-      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/2.mp4"
-    },
-    {
-      "type": "image",
-      "src": "/portfolio-projects/fleetrf-gcs/3.png",
-      "alt": "FleetRF swarm creation interface with drone selection, leader controls, formation choices, and swarm colors",
-      "heading": "Swarm Setup",
-      "designGoal": "Setting up a drone group involves choosing which aircraft participate and reviewing how they’ll be arranged. I split the interface into a selection list and a formation panel so operators can review both before confirming.",
-      "designPrinciples": [
-        {
-          "title": "Make group membership visible.",
-          "text": "Put checkboxes next to each aircraft name and system ID so operators can verify which aircraft are included by scanning the list."
-        },
-        {
-          "title": "Give leader selection its own control.",
-          "text": "Placed the leader control beside each aircraft to distinguish who leads the group from who is included in it."
-        },
-        {
-          "title": "Show formation shapes visually.",
-          "text": "Paired pattern names with dot previews and highlighted the selected tile so operators can compare layouts by shape."
-        },
-        {
-          "title": "Make groups easy to distinguish.",
-          "text": "Provided preset swatches and a custom colour option so operators can assign the group a distinct visual identifier."
-        }
-      ],
-      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/3.mp4"
-    },
-    {
-      "type": "image",
-      "src": "/portfolio-projects/fleetrf-gcs/4.png",
-      "alt": "FleetRF map with a green drone route, numbered waypoints, insertion controls, and distance labels",
-      "heading": "Mission Route Planning",
-      "designGoal": "Operators need to understand a planned route in the context of the terrain and nearby structures. I designed a map editor that shows waypoint order, distances, and edit controls directly on the route.",
-      "designPrinciples": [
-        {
-          "title": "Show both segment and total distance.",
-          "text": "Placed distance labels along the route and a total at the end so operators can compare individual legs with the full path."
-        },
-        {
-          "title": "Put editing controls on the route.",
-          "text": "Placed insertion handles between numbered waypoints so operators can see where to add or adjust a bend."
-        },
-        {
-          "title": "Make route ownership visible.",
-          "text": "Tied route drawing to the selected aircraft and matched the line colour to its marker so operators can tell which aircraft the route belongs to."
-        },
-        {
-          "title": "Give the return path a dedicated action.",
-          "text": "Separated return-path creation from aircraft selection so operators can find the return action without confusing it with map selection."
-        }
-      ],
-      "videoSrc": "/portfolio-projects/fleetrf-gcs/videos/4.mp4"
     },
     {
       "type": "image",

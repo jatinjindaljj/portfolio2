@@ -98,7 +98,28 @@ function SlidingArtwork({ slide, activeIndex, direction, alt }) {
 
 function ProjectMedia({ image, projectTitle, index }) {
   const [detailsOpen, setDetailsOpen] = useState(true);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const featureRef = useRef(null);
+  const [descriptionHeight, setDescriptionHeight] = useState(null);
   const [mobileFullscreen, setMobileFullscreen] = useState(false);
+  useEffect(() => {
+    if (!descriptionExpanded || mobileFullscreen) return;
+
+    const feature = featureRef.current;
+    const viewer = feature?.closest(`.${styles.viewerContent}`);
+    if (!viewer) return;
+
+    function collapseWhenFarAbove() {
+      const viewerTop = viewer.getBoundingClientRect().top;
+      const featureBottom = feature.getBoundingClientRect().bottom;
+      if (viewerTop - featureBottom >= 2 * viewer.clientHeight) {
+        setDescriptionExpanded(false);
+      }
+    }
+
+    viewer.addEventListener("scroll", collapseWhenFarAbove, { passive: true });
+    return () => viewer.removeEventListener("scroll", collapseWhenFarAbove);
+  }, [descriptionExpanded, mobileFullscreen]);
   const fullscreenScrollRef = useRef(null);
   const detailsId = useId();
   const [playingVideo, setPlayingVideo] = useState(false);
@@ -120,7 +141,16 @@ function ProjectMedia({ image, projectTitle, index }) {
   const imageFullscreenRef = useRef(null);
   const dragRef = useRef(null);
   const hasPrinciples = Array.isArray(image.designPrinciples) && image.designPrinciples.length > 0;
-  const hasStructuredText = Boolean(image.designGoal || hasPrinciples);
+  const hasContentBlocks = Array.isArray(image.contentBlocks) && image.contentBlocks.length > 0;
+  const hasLongDescription = hasContentBlocks && image.contentBlocks.length > 4;
+  useLayoutEffect(() => {
+    if (!hasLongDescription || !imageRef.current) return;
+    const frame = imageRef.current;
+    const observer = new ResizeObserver(() => setDescriptionHeight(frame.getBoundingClientRect().height));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [hasLongDescription]);
+  const hasStructuredText = Boolean(image.designGoal || hasPrinciples || hasContentBlocks);
   const hasText = Boolean(image.heading || image.text || hasStructuredText);
   const isImage = image.type === "image" && !playingVideo;
   const imageSlides = image.images?.length ? image.images : [image];
@@ -425,7 +455,9 @@ function ProjectMedia({ image, projectTitle, index }) {
   return (
     <div
       className={`${styles.feature} ${hasText ? styles.withText : ""} ${hasStructuredText ? styles.withStructuredText : ""}`}
+      ref={featureRef}
       data-details-collapsed={detailsCollapsed ? "" : undefined}
+      data-description-expanded={hasLongDescription && descriptionExpanded && !playingVideo && !mobileFullscreen ? "" : undefined}
       data-mobile-fullscreen={mobileFullscreen ? "" : undefined}
       role="group"
       aria-label={`${projectTitle} media ${index + 1}`}
@@ -558,11 +590,22 @@ function ProjectMedia({ image, projectTitle, index }) {
         </button>
       )}
       {hasText && (
-        <div className={styles.featureText} id={hasStructuredText ? detailsId : undefined} aria-hidden={detailsCollapsed || undefined}>
+        <div className={`${styles.featureText} ${hasLongDescription ? styles.longDescription : ""}`} data-description-collapsed={hasLongDescription && !descriptionExpanded ? "" : undefined} style={descriptionHeight ? { "--description-height": `${descriptionHeight}px` } : undefined} id={hasStructuredText ? detailsId : undefined} aria-hidden={detailsCollapsed || undefined}>
           {hasStructuredText && image.heading && <h4 className={styles.mediaTitle}>{image.heading}</h4>}
           {image.heading && !hasStructuredText && <h4 className={styles.textHeading}>{image.heading}</h4>}
           {image.text && <p>{image.text}</p>}
           {image.designGoal && <p>{image.designGoal}</p>}
+          {hasContentBlocks && <div className={styles.descriptionMore} id={`${detailsId}-more`}>{image.contentBlocks.map((block, blockIndex) => (
+            block.type === "heading" ? <div className={styles.designSection} key={blockIndex}><h5>{block.text}</h5></div> :
+            block.type === "list" ? <div className={styles.designSection} key={blockIndex}><ul>{block.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul></div> :
+            <p key={blockIndex}>{block.text}</p>
+          ))}</div>}
+          {hasLongDescription && <>
+            <button className={styles.descriptionToggle} type="button" aria-expanded={descriptionExpanded} aria-controls={`${detailsId}-more`} onClick={() => setDescriptionExpanded((expanded) => !expanded)}>
+              {descriptionExpanded ? "Less" : "More"}
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+          </>}
           {hasPrinciples && <div className={styles.designSection}><h5>{image.designPrinciplesHeading || "Design principles"}</h5><ul>{image.designPrinciples.map((principle, principleIndex) => <li key={`${principleIndex}-${principle.title}`}><strong>{principle.title}</strong>{principle.text ? ` ${principle.text}` : ""}</li>)}</ul></div>}
         </div>
       )}

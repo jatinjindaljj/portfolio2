@@ -267,6 +267,19 @@
 .designSection li { padding-left: 4px; }
 .designSection li + li { margin-top: 10px; }
 .designSection strong { color: #cecece; font-weight: 700; }
+.descriptionMore { display: flex; flex-direction: column; gap: 32px; width: 100%; min-width: 0; }
+.longDescription .mediaTitle { flex-shrink: 0; }
+.longDescription .mediaTitle + .descriptionMore { margin-top: -20px; }
+.longDescription[data-description-collapsed] { height: 480px; min-height: 0; }
+.longDescription[data-description-collapsed] .descriptionMore { flex: 1; min-height: 0; overflow: hidden; mask-image: linear-gradient(to bottom, #000 calc(100% - 42px), transparent); }
+.longDescription[data-description-collapsed] .descriptionMore > * { flex-shrink: 0; }
+.descriptionMore .designSection h5 { margin-bottom: 0; }
+.descriptionToggle { position: relative; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; width: 100%; min-height: 44px; margin-top: auto; padding: 14px 0 8px; border: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); color: #a3a3a3; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.descriptionToggle::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .24), rgba(255, 255, 255, .04)); }
+.descriptionToggle::after { content: ""; position: absolute; inset: auto 0 100%; height: 40px; background: linear-gradient(0deg, rgba(255, 255, 255, .025), transparent); pointer-events: none; }
+.descriptionToggle:hover { color: #e6e6e6; }
+.descriptionToggle:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.descriptionToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .withStructuredText { overflow: clip; }
 .withStructuredText .imageArea { height: auto; aspect-ratio: 16 / 9; }
 .withStructuredText .videoActive {
@@ -330,6 +343,9 @@
   .withStructuredText .featureImage { border-radius: 16px; background: #000; }
   .withStructuredText .zoomControls { top: calc(100% + 10px); right: 0; bottom: auto; padding: 0; }
   .withStructuredText .featureText { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-start; padding: 0; background: transparent; }
+  .withStructuredText .longDescription { align-self: stretch; }
+  .withStructuredText .longDescription[data-description-collapsed] { height: calc(var(--description-height, 420px) + 56px + clamp(100px, 10vw, 180px)); }
+  .withStructuredText[data-description-expanded] .imageArea { position: sticky; top: 0; grid-row: 1 / -1; align-self: start; }
   .withStructuredText .playButton { top: auto; right: auto; bottom: 12px; left: 12px; }
 }
 
