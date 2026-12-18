@@ -10,20 +10,32 @@ export function getProjectImages(projects, publicDirectory = path.join(process.c
     media: project.media.map((item) => {
       if (item.type !== "image" || !item.src.startsWith("/portfolio-projects/")) return item;
       const directory = path.posix.dirname(item.src);
-      const stem = path.posix.basename(item.src, path.posix.extname(item.src));
+      const baseName = path.posix.basename(item.src);
+      const baseExtension = path.posix.extname(baseName);
+      const stem = path.posix.basename(baseName, baseExtension);
       if (!/^[1-9]\d*$/.test(stem)) return item;
 
+      const numberedVariation = new RegExp(`^${stem}\\.[1-9]\\d*$`);
+      const companionExtension = { ".png": ".gif", ".gif": ".png" }[baseExtension.toLowerCase()];
       const variations = readdirSync(path.join(publicDirectory, directory.slice(1)), { withFileTypes: true })
         .filter((entry) => {
           const extension = path.extname(entry.name).toLowerCase();
           const name = entry.name.slice(0, -extension.length);
           return entry.isFile() && imageExtensions.has(extension) &&
-            new RegExp(`^${stem}\\.[1-9]\\d*$`).test(name);
+            (numberedVariation.test(name) || (name === stem && extension === companionExtension));
         })
-        .map((entry) => ({ src: `${directory}/${encodeURIComponent(entry.name)}`, alt: item.alt }))
-        .sort((a, b) => a.src.localeCompare(b.src, undefined, { numeric: true }));
+        .map((entry) => entry.name);
+      if (!variations.length) return item;
 
-      return { ...item, images: variations.length ? [{ src: item.src, alt: item.alt }, ...variations] : item.images };
+      const images = [baseName, ...variations].sort((a, b) => {
+        const extA = path.extname(a);
+        const extB = path.extname(b);
+        const byNumber = path.basename(a, extA).localeCompare(path.basename(b, extB), undefined, { numeric: true });
+        const byGif = Number(extA.toLowerCase() === ".gif") - Number(extB.toLowerCase() === ".gif");
+        return byNumber || byGif || a.localeCompare(b);
+      }).map((name) => ({ src: `${directory}/${encodeURIComponent(name)}`, alt: item.alt }));
+
+      return { ...item, images };
     }),
   }));
 }

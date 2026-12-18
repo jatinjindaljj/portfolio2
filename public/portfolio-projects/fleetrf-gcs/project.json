@@ -20,7 +20,19 @@
         },
         {
           "type": "heading",
-          "text": "1. Circular loading indicator above the icon"
+          "text": "1. Expanding the icon on click or hover"
+        },
+        {
+          "type": "paragraph",
+          "text": "Keeping the icons large by default would take up a significant amount of screen space. We also realised that displaying text labels alongside the icons would occupy even more space."
+        },
+        {
+          "type": "paragraph",
+          "text": "So, I kept the icons large enough to be easily tapped with a finger and designed the interaction so that the icon expands on click or hover."
+        },
+        {
+          "type": "heading",
+          "text": "2. Circular loading indicator above the icon"
         },
         {
           "type": "paragraph",
@@ -29,18 +41,6 @@
         {
           "type": "paragraph",
           "text": "After multiple tests, we identified 3 seconds as the optimal duration for the loading indicator."
-        },
-        {
-          "type": "heading",
-          "text": "2. Expanding the icon when clicked"
-        },
-        {
-          "type": "paragraph",
-          "text": "Keeping the icons large by default would take up a significant amount of screen space. We also realised that displaying text labels alongside the icons would occupy even more space."
-        },
-        {
-          "type": "paragraph",
-          "text": "So, I kept the icons large enough to be easily tapped with a finger and designed the interaction so that the icon expands when clicked."
         },
         {
           "type": "heading",
