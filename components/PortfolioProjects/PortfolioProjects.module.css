@@ -180,7 +180,7 @@
 .videoToolbar { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 12px; height: 48px; color: #fff; }
 .videoToolbar button { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; }
 .videoToolbar input { flex: 1; min-width: 0; height: 2px; accent-color: #fff; cursor: pointer; }
-.featureImage img { object-fit: contain; transform: translate3d(var(--image-pan-x, 0px), var(--image-pan-y, 0px), 0) scale(var(--image-zoom, 1)); transform-origin: center; user-select: none; }
+.featureImage .imageSlide { object-fit: contain; transform: translate3d(var(--image-pan-x, 0px), var(--image-pan-y, 0px), 0) scale(var(--image-zoom, 1)); transform-origin: center; user-select: none; }
 .featureImage.swipeImage { touch-action: pan-y; cursor: grab; }
 .featureImage.zoomed { touch-action: none; cursor: grab; }
 .featureImage.panning { cursor: grabbing; }

@@ -2,7 +2,9 @@
 
 Each project has its own folder in `public/portfolio-projects/`, containing its `project.json` and any image or uploaded video files. Current folders: `fleetrf-gcs/` and `tws/`.
 
-For multiple views of one image, name the files `1.png`, `1.1.png`, `1.2.png`, etc. (or `2.png`, `2.1.png`, etc.) in the same project folder. Keep the base image in `project.json`; numbered variations are discovered automatically when the site builds. Variations appear in numeric order, and dots appear only when there is more than one image. The base image loads first; once loaded, its variations download sequentially in the background at low priority. Rebuild the deployed site after adding or renaming images.
+Keep the base image listed in `project.json` and put related still images, GIFs, and MP4s in the same project folder. Use the same number as the base image or add a numbered suffix such as `2.1` or `2.2`. The gallery discovers the variants at build time and sorts by number. For the same number, it shows still images first, then GIFs, then MP4s. For example, `2.png`, `2.1.png`, `2.1.gif`, `2.1.mp4`, and `2.2.png` appear in that order.
+
+Base images load as you approach them in the open gallery. Each variation loads when selected, and MP4 slides loop inline without sound. Rebuild the deployed site after adding or renaming files.
 
 Keep accompanying image videos in each project's `videos/` folder, named for the image number. FleetRF's first image uses `fleetrf-gcs/videos/1.mp4`; TWS has its own `tws/videos/` folder ready for uploads. Set `"videoSrc": "/portfolio-projects/fleetrf-gcs/videos/1.mp4"` on the corresponding image item in `project.json`. Every image has a top-right play button, enabled when `videoSrc` is present. Playback replaces that image and shows native video controls; View image returns to the artwork. Closing the gallery stops playback.
 

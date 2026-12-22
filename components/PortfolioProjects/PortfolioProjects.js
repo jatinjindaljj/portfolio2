@@ -51,16 +51,41 @@ function youtubeEmbedUrl(src) {
 
 const imageSource = (item) => typeof item === "string" ? item : item.src;
 
-function GalleryImage({ src, alt = "", ...props }) {
+function GalleryArtwork({ src, alt = "", type, active = true, className, sizes }) {
   const [result, setResult] = useState(null);
   const status = result?.src === src ? result.status : "loading";
+  const videoRef = useRef(null);
+  const isVideo = type === "video";
+  const mediaLabel = isVideo ? "video" : "image";
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !active) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [active, src]);
+
+  const onLoad = () => setResult({ src, status: "loaded" });
+  const onError = () => setResult({ src, status: "error" });
 
   return <>
-    <Image {...props} src={src} alt={alt} fill unoptimized loading="eager" draggable={false}
-      onLoad={() => setResult({ src, status: "loaded" })}
-      onError={() => setResult({ src, status: "error" })} />
-    {status === "loading" && <span className={styles.imageLoader} role="status" aria-label="Loading image"><span className={styles.imageSpinner} aria-hidden="true" /></span>}
-    {status === "error" && <span className={styles.imageLoadError} role="status">Image could not be loaded.</span>}
+    {isVideo ? (
+      <video ref={videoRef} className={`${className} ${styles.mediaVideo}`} src={src} aria-label={alt || undefined}
+        muted loop playsInline preload="metadata" onLoadedData={onLoad} onCanPlay={onLoad} onError={onError} />
+    ) : (
+      <Image className={className} sizes={sizes} src={src} alt={alt} fill unoptimized loading="lazy" draggable={false}
+        onLoad={onLoad} onError={onError} />
+    )}
+    {status === "loading" && <span className={styles.imageLoader} role="status" aria-label={`Loading ${mediaLabel}`}><span className={styles.imageSpinner} aria-hidden="true" /></span>}
+    {status === "error" && <span className={styles.imageLoadError} role="status">{isVideo ? "Video" : "Image"} could not be loaded.</span>}
   </>;
 }
 
@@ -86,11 +111,11 @@ function SlidingArtwork({ slide, activeIndex, direction, alt }) {
     <div className={styles.imageSlides} style={{ "--slide-enter-x": direction < 0 ? "-100%" : "100%", "--slide-exit-x": direction < 0 ? "100%" : "-100%" }}>
       {outgoing && (
         <div key={`out-${outgoing.index}-${activeIndex}`} className={`${styles.imageSlidePanel} ${styles.imageSlideOutgoing}`} aria-hidden="true">
-          <GalleryImage className={styles.imageSlide} src={imageSource(outgoing.slide)} sizes="(max-width: 700px) 90vw, 70vw" />
+          <GalleryArtwork className={styles.imageSlide} src={imageSource(outgoing.slide)} type={outgoing.slide.type} active={false} sizes="(max-width: 700px) 90vw, 70vw" />
         </div>
       )}
       <div key={activeIndex} className={`${styles.imageSlidePanel} ${outgoing ? styles.imageSlideIncoming : ""}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget) setOutgoing(null); }}>
-        <GalleryImage className={styles.imageSlide} src={imageSource(slide)} alt={slide.alt || alt || ""} sizes="(max-width: 700px) 90vw, 70vw" />
+        <GalleryArtwork className={styles.imageSlide} src={imageSource(slide)} type={slide.type} alt={slide.alt || alt || ""} sizes="(max-width: 700px) 90vw, 70vw" />
       </div>
     </div>
   );
@@ -641,23 +666,6 @@ export default function PortfolioProjects({ projects = projectItems, thumbnails 
   const visibleProjects = projects.filter((project) => projectFilter === "all" || project.id === projectFilter);
 
   useEffect(() => {
-    // Warm the cache for every project and slide, even before the dialog opens.
-    const sources = new Set([
-      ...thumbnails.map(imageSource),
-      ...projects.flatMap((project) => project.media
-        .filter((item) => item.type === "image")
-        .flatMap((item) => [item.src, ...(item.images || []).map(imageSource)])),
-    ].filter(Boolean));
-    const images = [...sources].map((src) => {
-      const image = new window.Image();
-      image.decoding = "async";
-      image.src = src;
-      return image;
-    });
-    return () => { images.forEach((image) => { image.onload = image.onerror = null; }); };
-  }, [projects, thumbnails]);
-
-  useEffect(() => {
     const element = collageRef.current;
     if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
@@ -722,7 +730,7 @@ export default function PortfolioProjects({ projects = projectItems, thumbnails 
           <span className={styles.collageGrid} aria-hidden="true">
             {thumbnails.map((thumbnail, index) => (
               <span key={thumbnail.id} className={styles.collageImage} data-preview={thumbnail.id} style={{ "--collage-index": index }}>
-                <GalleryImage src={thumbnail.src} sizes="(max-width: 700px) 50vw, 34vw" />
+                <GalleryArtwork src={thumbnail.src} sizes="(max-width: 700px) 50vw, 34vw" />
               </span>
             ))}
           </span>

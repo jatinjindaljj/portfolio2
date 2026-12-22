@@ -5,7 +5,7 @@ import styles from "./Footer.module.css";
 // Add the real URL for each item when it is available.
 const footerItems = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/jatinjindalux/", target: "_blank" },
-  { label: "Resume", href: "https://drive.google.com/file/d/1plcx6YxNknbV9PCHgSie1Lq5LjK4cUZt/view?usp=sharing", target: "_blank" },
+  { label: "Resume", href: "https://www.jatinji.com/", target: "_blank" },
 ];
 
 export default function Footer() {
